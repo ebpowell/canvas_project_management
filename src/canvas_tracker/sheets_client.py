@@ -38,11 +38,27 @@ class GoogleSheetsSync:
             self._client = gspread.service_account(filename=str(self.service_account_path))
             try:
                 self._sheet = self._client.open_by_key(self.spreadsheet_name_or_id)
-            except Exception:
-                self._sheet = self._client.open(self.spreadsheet_name_or_id)
+            except Exception as key_err:
+                try:
+                    self._sheet = self._client.open(self.spreadsheet_name_or_id)
+                except Exception as name_err:
+                    logger.error(
+                        "Failed to connect to Google Sheets (%s): open_by_key=%s(%s); open=%s(%s)",
+                        self.spreadsheet_name_or_id,
+                        type(key_err).__name__,
+                        key_err,
+                        type(name_err).__name__,
+                        name_err,
+                    )
+                    return False
             return True
         except Exception as e:
-            logger.error("Failed to connect to Google Sheets (%s): %s", self.spreadsheet_name_or_id, e)
+            logger.error(
+                "Failed to connect to Google Sheets (%s): %s(%s)",
+                self.spreadsheet_name_or_id,
+                type(e).__name__,
+                e,
+            )
             return False
 
     def _get_or_create_tab(self, title: str, rows: int = 200, cols: int = 10) -> Optional[gspread.Worksheet]:

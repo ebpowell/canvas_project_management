@@ -11,9 +11,9 @@ STATE_OUTPUT_DIR=/app/data
 # --- Canvas LMS Configuration ---
 CANVAS_BASE_URL=https://knoxschools.instructure.com
 # Per-student Canvas tokens or session cookies (referenced in students.yaml)
-STUDENT_1_CANVAS_TOKEN=your_canvas_personal_access_token_here
+STUDENT_1_CANVAS_TOKEN=
 # Optional: Use session cookie if school blocks Personal Access Tokens
-STUDENT_1_CANVAS_COOKIE=
+#STUDENT_1_CANVAS_COOKIE=
 
 # --- Follett Aspen SIS Portal Configuration ---
 # Standard Follett Aspen portal logon URL pattern

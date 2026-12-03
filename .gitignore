@@ -63,3 +63,5 @@ secrets/
 *.log
 .DS_Store
 Thumbs.db
+
+config/students.yaml
