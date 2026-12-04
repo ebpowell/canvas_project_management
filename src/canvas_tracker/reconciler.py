@@ -38,9 +38,15 @@ class CanvasAssignmentRecord(BaseModel):
     title: str
     start_date: str  # YYYY-MM-DD
     due_date: str  # YYYY-MM-DD
-    status: str  # "Upcoming" | "Missing" | "Late" | "Submitted" | "Graded"
+    status: str  # "Upcoming" | "Missing" | "Late" | "Submitted" | "Graded" | "Excused"
     points_possible: float | None = None
     grade_weight_pct: float | None = None
+    assignment_group_name: str | None = None
+    canvas_score: float | None = None
+    canvas_grade: str | None = None
+    excused: bool = False
+    submitted_at: str | None = None
+    lock_at: str | None = None
     link: str = ""
 
 
@@ -80,6 +86,12 @@ class UnifiedAssignment(BaseModel):
     link: str = ""
     points_possible: float | None = None
     grade_weight_pct: float | None = None
+    assignment_group_name: str | None = None
+    canvas_score: float | None = None
+    canvas_grade: str | None = None
+    excused: bool = False
+    submitted_at: str | None = None
+    lock_at: str | None = None
     aspen_score: str | None = None
     aspen_status: str | None = None
     match_confidence: float | None = None
@@ -93,12 +105,18 @@ class UnifiedAssignment(BaseModel):
     rationale: str = ""
 
     def to_sheet_row(self) -> list[Any]:
-        """Return 10-column row for Google Sheets Raw_Data tab."""
+        """Return 15-column row for Google Sheets Raw_Data tab."""
         weight_or_pts = (
             f"{self.grade_weight_pct}%"
             if self.grade_weight_pct is not None
             else (str(self.points_possible) if self.points_possible is not None else "")
         )
+        if self.canvas_score is not None and self.points_possible is not None:
+            canvas_score_str = f"{self.canvas_score:g} / {self.points_possible:g}"
+        elif self.canvas_score is not None:
+            canvas_score_str = f"{self.canvas_score:g}"
+        else:
+            canvas_score_str = ""
         return [
             self.course,
             self.name,
@@ -110,6 +128,11 @@ class UnifiedAssignment(BaseModel):
             self.risk_score,
             self.urgency_tier,
             self.link,
+            self.assignment_group_name or "",
+            canvas_score_str,
+            self.canvas_grade or "",
+            self.submitted_at or "",
+            self.lock_at or "",
         ]
 
     def to_discrepancy_row(self) -> list[Any]:
@@ -283,6 +306,12 @@ class AssignmentReconciler:
                         link=best_c_rec.link,
                         points_possible=best_c_rec.points_possible,
                         grade_weight_pct=best_c_rec.grade_weight_pct,
+                        assignment_group_name=best_c_rec.assignment_group_name,
+                        canvas_score=best_c_rec.canvas_score,
+                        canvas_grade=best_c_rec.canvas_grade,
+                        excused=best_c_rec.excused,
+                        submitted_at=best_c_rec.submitted_at,
+                        lock_at=best_c_rec.lock_at,
                         aspen_score=a_rec.score_raw or a_rec.status_flag,
                         aspen_status=a_rec.status_flag,
                         match_confidence=round(best_score, 1),
@@ -325,6 +354,12 @@ class AssignmentReconciler:
                     link=c_rec.link,
                     points_possible=c_rec.points_possible,
                     grade_weight_pct=c_rec.grade_weight_pct,
+                    assignment_group_name=c_rec.assignment_group_name,
+                    canvas_score=c_rec.canvas_score,
+                    canvas_grade=c_rec.canvas_grade,
+                    excused=c_rec.excused,
+                    submitted_at=c_rec.submitted_at,
+                    lock_at=c_rec.lock_at,
                 )
             )
 
@@ -389,6 +424,12 @@ class AssignmentReconciler:
                         link=c_rec.link,
                         points_possible=c_rec.points_possible,
                         grade_weight_pct=c_rec.grade_weight_pct,
+                        assignment_group_name=c_rec.assignment_group_name,
+                        canvas_score=c_rec.canvas_score,
+                        canvas_grade=c_rec.canvas_grade,
+                        excused=c_rec.excused,
+                        submitted_at=c_rec.submitted_at,
+                        lock_at=c_rec.lock_at,
                         aspen_score=a_rec.score_raw or a_rec.status_flag,
                         aspen_status=a_rec.status_flag,
                         match_confidence=cand.fuzzy_score,

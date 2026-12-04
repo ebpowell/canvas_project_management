@@ -34,6 +34,55 @@ def _normalize_iso_date(raw_ts: str | None) -> str | None:
     return None
 
 
+def _resolve_canvas_status(item: Dict[str, Any]) -> str:
+    """Derive canonical assignment status from nested Canvas submission object or status field."""
+    sub = item.get("submission")
+    if isinstance(sub, dict):
+        if sub.get("excused"):
+            return "Excused"
+        if sub.get("missing"):
+            return "Missing"
+        if sub.get("late"):
+            return "Late"
+        wf = str(sub.get("workflow_state") or "").strip().lower()
+        if wf == "graded":
+            return "Graded"
+        if wf in {"submitted", "pending_review"}:
+            return "Submitted"
+        if wf == "unsubmitted":
+            return "Upcoming"
+
+    raw_status = str(item.get("status", "Upcoming")).strip().title()
+    if raw_status in {"Missing", "Late", "Submitted", "Graded", "Upcoming", "Excused"}:
+        return raw_status
+    return "Upcoming"
+
+
+def _get_paginated(
+    url: str,
+    headers: Dict[str, str],
+    params: Optional[Dict[str, Any]] = None,
+    timeout: int = 30,
+) -> List[Dict[str, Any]]:
+    """Follow Canvas REST API Link: rel="next" pagination headers."""
+    results: List[Dict[str, Any]] = []
+    next_url: Optional[str] = url
+    next_params: Optional[Dict[str, Any]] = params
+
+    while next_url:
+        resp = requests.get(next_url, headers=headers, params=next_params, timeout=timeout)
+        if resp.status_code != 200:
+            break
+        data = resp.json()
+        if isinstance(data, list):
+            results.extend(data)
+        next_link = resp.links.get("next", {}).get("url")
+        next_url = next_link if next_link else None
+        next_params = None  # already encoded in next_link
+
+    return results
+
+
 def run_canvas_scraper(
     student: StudentEntryConfig | StudentConfig,
     canvas_base_url: str = "",
@@ -108,9 +157,12 @@ def run_canvas_scraper(
     records: List[CanvasAssignmentRecord] = []
 
     for idx, item in enumerate(raw_items):
+        sub = item.get("submission") if isinstance(item.get("submission"), dict) else {}
+        resolved_status = _resolve_canvas_status(item)
+
         due_str = _normalize_iso_date(item.get("due_at") or item.get("due_date"))
         if not due_str:
-            if str(item.get("status", "")).lower() != "missing":
+            if resolved_status != "Missing":
                 continue
             due_str = today_str
 
@@ -122,9 +174,10 @@ def run_canvas_scraper(
             fallback_start = due_dt - timedelta(days=default_lead_days)
             start_str = min(fallback_start, today_dt).strftime("%Y-%m-%d")
 
-        raw_status = str(item.get("status", "Upcoming")).strip().title()
-        if raw_status not in {"Missing", "Late", "Submitted", "Graded", "Upcoming"}:
-            raw_status = "Upcoming"
+        raw_score = sub.get("score")
+        canvas_score = float(raw_score) if isinstance(raw_score, (int, float)) else None
+        raw_grade = sub.get("grade")
+        canvas_grade = str(raw_grade) if raw_grade is not None else None
 
         records.append(
             CanvasAssignmentRecord(
@@ -134,9 +187,15 @@ def run_canvas_scraper(
                 title=item.get("name") or item.get("title") or "Untitled Assignment",
                 start_date=start_str,
                 due_date=due_str,
-                status=raw_status,
+                status=resolved_status,
                 points_possible=item.get("points_possible"),
                 grade_weight_pct=item.get("weight") or item.get("grade_weight_pct"),
+                assignment_group_name=item.get("assignment_group_name"),
+                canvas_score=canvas_score,
+                canvas_grade=canvas_grade,
+                excused=bool(sub.get("excused", False)),
+                submitted_at=_normalize_iso_date(sub.get("submitted_at")),
+                lock_at=_normalize_iso_date(item.get("lock_at")),
                 link=item.get("html_url") or item.get("url") or "",
             )
         )
@@ -173,18 +232,45 @@ def fetch_canvas_api_raw(entry: StudentEntryConfig, canvas_base_url: str) -> Lis
         all_assignments: List[Dict[str, Any]] = []
         for course in courses:
             course_id = course.get("id")
+            if not course_id:
+                continue
             course_name = course.get("name", "General Course")
 
-            assign_resp = requests.get(
-                f"{api_url}/courses/{course_id}/assignments",
+            # Fetch assignment groups to map category names and gradebook weights
+            group_map: Dict[int, tuple[str, Optional[float]]] = {}
+            groups = _get_paginated(
+                f"{api_url}/courses/{course_id}/assignment_groups",
                 headers=headers,
-                params={"per_page": 50, "include[]": ["submission"]},
+                params={"per_page": 100},
                 timeout=30,
             )
-            if assign_resp.status_code == 200:
-                for a in assign_resp.json():
-                    a["course"] = course_name
-                    all_assignments.append(a)
+            for grp in groups:
+                gid = grp.get("id")
+                if gid is not None:
+                    raw_weight = grp.get("group_weight")
+                    weight_pct = (
+                        float(raw_weight)
+                        if isinstance(raw_weight, (int, float)) and raw_weight > 0
+                        else None
+                    )
+                    group_map[int(gid)] = (str(grp.get("name") or ""), weight_pct)
+
+            assignments = _get_paginated(
+                f"{api_url}/courses/{course_id}/assignments",
+                headers=headers,
+                params={"per_page": 100, "include[]": ["submission"]},
+                timeout=30,
+            )
+            for a in assignments:
+                a["course"] = course_name
+                gid = a.get("assignment_group_id")
+                if gid is not None and int(gid) in group_map:
+                    g_name, g_weight = group_map[int(gid)]
+                    if g_name:
+                        a["assignment_group_name"] = g_name
+                    if g_weight is not None and not a.get("grade_weight_pct"):
+                        a["grade_weight_pct"] = g_weight
+                all_assignments.append(a)
 
         return all_assignments
 

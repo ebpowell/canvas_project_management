@@ -119,6 +119,11 @@ class GoogleSheetsSync:
             "Risk Score",
             "Urgency Tier",
             "Link",
+            "Category",
+            "Canvas Score",
+            "Canvas Grade",
+            "Submitted At",
+            "Lock Date",
         ]
         disc_headers = [
             "Course",
@@ -132,8 +137,14 @@ class GoogleSheetsSync:
 
         try:
             # 1. Update Raw_Data tab
-            raw_ws = self._get_or_create_tab(raw_tab, rows=max(200, len(assignments) + 10), cols=10)
+            raw_ws = self._get_or_create_tab(
+                raw_tab,
+                rows=max(200, len(assignments) + 10),
+                cols=len(raw_headers),
+            )
             if raw_ws:
+                if raw_ws.col_count < len(raw_headers):
+                    raw_ws.resize(cols=len(raw_headers))
                 sorted_items = sorted(assignments, key=lambda a: (a.due_date, -a.risk_score))
                 raw_rows = [raw_headers]
                 for a in sorted_items:

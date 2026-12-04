@@ -176,14 +176,27 @@ class AspenScraper:
             timeout=self.runtime.timeout_ms,
         )
 
+        await self._dump_debug_html(page, "logon_page")
+
         # Standard Follett Aspen login input selectors
         await page.fill('input[name="username"], #username', student_cfg.username)
-        await page.fill('input[name="password"], #password', student_cfg.password)
+        password_selector = 'input[name="password"], #password'
+        await page.fill(password_selector, student_cfg.password)
 
-        await asyncio.gather(
-            page.wait_for_load_state("networkidle", timeout=self.runtime.timeout_ms),
-            page.click('#logonButton, input[type="submit"], button[type="submit"]'),
-        )
+        submit_locator = page.locator(
+            '#logonButton, button[name="logonButton"], input[name="logonButton"], '
+            'button:has-text("Log On"), input[value="Log On"], '
+            'input[type="submit"], button[type="submit"]'
+        ).first
+
+        if await submit_locator.count() > 0:
+            await submit_locator.click(timeout=self.runtime.timeout_ms)
+        else:
+            logger.info("Aspen submit button selector not found; submitting via Enter key.")
+            await page.press(password_selector, "Enter")
+
+        await page.wait_for_load_state("networkidle", timeout=self.runtime.timeout_ms)
+        await self._dump_debug_html(page, "post_logon")
 
         # Verify login succeeded by checking for top navigation bar or error banner
         error_el = await page.query_selector(".errorText, #errorMessage, .loginError")
@@ -192,7 +205,12 @@ class AspenScraper:
             if err_msg:
                 raise RuntimeError(f"Aspen authentication failed: {err_msg}")
 
-        logger.info("Aspen authentication succeeded for user '%s'", student_cfg.username)
+        logger.info(
+            "Aspen authentication step finished for user '%s' (url=%s, title=%r)",
+            student_cfg.username,
+            page.url,
+            await page.title(),
+        )
 
     async def _select_family_student(
         self, page: Page, student_cfg: AspenStudentConfig
@@ -230,10 +248,16 @@ class AspenScraper:
     async def _navigate_to_academics(self, page: Page) -> None:
         """Open the Academics class list view."""
         academics_tab = page.locator(
-            'a:has-text("Academics"), td.navTab:has-text("Academics")'
+            'a:has-text("Academics"), td.navTab:has-text("Academics"), '
+            'li:has-text("Academics"), span:has-text("Academics"), '
+            '[title*="Academics" i]'
         ).first
         if await academics_tab.count() == 0:
-            raise RuntimeError("Could not locate 'Academics' tab in Aspen navigation.")
+            await self._dump_debug_html(page, "academics_missing")
+            raise RuntimeError(
+                f"Could not locate 'Academics' tab in Aspen navigation "
+                f"(url={page.url}, title={await page.title()!r})."
+            )
 
         await academics_tab.click()
         await page.wait_for_load_state("networkidle", timeout=self.runtime.timeout_ms)
