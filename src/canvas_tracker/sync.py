@@ -22,6 +22,7 @@ from canvas_tracker.config import (
     load_app_config,
     load_students_config,
 )
+from canvas_tracker.gemini_reconciler import GeminiDatasetReconciler
 from canvas_tracker.hooks import (
     AgenticLLMHook,
     build_decision_model,
@@ -114,6 +115,17 @@ def process_student(
         canvas_records=canvas_records,
         aspen_records=aspen_records,
     )
+
+    # 3b. Gemini Course-Level Semantic Reconciliation for remaining unmatched items
+    if defaults.gemini_reconciler.enabled:
+        gemini_reconciler = GeminiDatasetReconciler(
+            config=defaults.gemini_reconciler,
+            cache_path=state_dir / f"gemini_match_cache_{student.id}.json",
+        )
+        rec_result = gemini_reconciler.reconcile_unmatched(
+            reconciler=reconciler,
+            result=rec_result,
+        )
 
     # 4. Optional LLM Gray-Zone Match Disambiguation
     llm_hook = AgenticLLMHook(config=defaults.llm_agent)

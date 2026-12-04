@@ -3,18 +3,27 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 try:
     from openai import OpenAI
 except ImportError:
     OpenAI = Any  # type: ignore
 
+try:
+    from google import genai as google_genai
+    from google.genai import types as google_genai_types
+except ImportError:
+    google_genai = None  # type: ignore
+    google_genai_types = None  # type: ignore
+
 from pydantic import BaseModel, Field
 
 from canvas_tracker.reconciler import GrayZoneCandidate, UnifiedAssignment
 
 logger = logging.getLogger(__name__)
+
+GEMINI_OPENAI_COMPAT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
 
 # ==============================================================================
@@ -23,9 +32,10 @@ logger = logging.getLogger(__name__)
 
 
 class LLMAgentConfig(BaseModel):
-    """Configuration for local Ollama / Open WebUI endpoint on bigdata."""
+    """Configuration for LLM endpoint (local Ollama/OpenAI-compatible or Google Gemini)."""
 
     enabled: bool = False
+    provider: Literal["openai", "gemini"] = "openai"
     base_url: str = "http://bigdata:11434/v1"
     api_key: str = "ollama"
     model: str = "gpt-oss:20b"
@@ -83,13 +93,67 @@ class AgenticLLMHook:
 
     def __init__(self, config: LLMAgentConfig) -> None:
         self.config = config
-        self._client: OpenAI | None = None
+        self._client: Any = None
+        self._gemini_client: Any = None
         if config.enabled:
-            self._client = OpenAI(
-                base_url=config.base_url,
-                api_key=config.api_key,
-                timeout=config.timeout_seconds,
+            if config.provider == "gemini":
+                if google_genai is not None:
+                    self._gemini_client = google_genai.Client(api_key=config.api_key)
+                else:
+                    self._client = OpenAI(
+                        base_url=GEMINI_OPENAI_COMPAT_BASE_URL,
+                        api_key=config.api_key,
+                        timeout=config.timeout_seconds,
+                    )
+            else:
+                self._client = OpenAI(
+                    base_url=config.base_url,
+                    api_key=config.api_key,
+                    timeout=config.timeout_seconds,
+                )
+
+    def _is_ready(self) -> bool:
+        return self._gemini_client is not None or self._client is not None
+
+    def _structured_call(
+        self,
+        system_prompt: str,
+        user_content: str,
+        response_model: type[BaseModel],
+    ) -> Any:
+        """Execute a structured-output call against either Gemini or OpenAI-compatible backend."""
+        if self._gemini_client is not None and google_genai_types is not None:
+            response = self._gemini_client.models.generate_content(
+                model=self.config.model,
+                contents=user_content,
+                config=google_genai_types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    temperature=self.config.temperature,
+                    response_mime_type="application/json",
+                    response_schema=response_model,
+                ),
             )
+            if getattr(response, "parsed", None) is not None:
+                parsed = response.parsed
+                if isinstance(parsed, response_model):
+                    return parsed
+                return response_model.model_validate(parsed)
+            raw_text = (response.text or "").strip()
+            return response_model.model_validate_json(raw_text) if raw_text else None
+
+        if self._client is not None:
+            completion = self._client.beta.chat.completions.parse(
+                model=self.config.model,
+                temperature=self.config.temperature,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_content},
+                ],
+                response_format=response_model,
+            )
+            return completion.choices[0].message.parsed
+
+        return None
 
     def resolve_gray_zone_matches(
         self, candidates: list[GrayZoneCandidate]
@@ -99,32 +163,21 @@ class AgenticLLMHook:
             not self.config.enabled
             or not self.config.resolve_gray_zone_matches
             or not candidates
-            or self._client is None
+            or not self._is_ready()
         ):
             return set()
 
         prompt_payload = [c.model_dump() for c in candidates]
         try:
-            completion = self._client.beta.chat.completions.parse(
-                model=self.config.model,
-                temperature=self.config.temperature,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "You reconcile school assignments between Canvas LMS and Follett Aspen SIS. "
-                            "Teachers often abbreviate titles in Aspen. Decide whether each pair refers "
-                            "to the exact same coursework assignment."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": json.dumps(prompt_payload, ensure_ascii=False),
-                    },
-                ],
-                response_format=GrayZoneBatchResponse,
+            parsed = self._structured_call(
+                system_prompt=(
+                    "You reconcile school assignments between Canvas LMS and Follett Aspen SIS. "
+                    "Teachers often abbreviate titles in Aspen. Decide whether each pair refers "
+                    "to the exact same coursework assignment."
+                ),
+                user_content=json.dumps(prompt_payload, ensure_ascii=False),
+                response_model=GrayZoneBatchResponse,
             )
-            parsed = completion.choices[0].message.parsed
             if not parsed:
                 return set()
             confirmed = {
@@ -149,7 +202,7 @@ class AgenticLLMHook:
         if (
             not self.config.enabled
             or not self.config.draft_teacher_inquiries
-            or self._client is None
+            or not self._is_ready()
         ):
             return assignments
 
@@ -169,27 +222,16 @@ class AgenticLLMHook:
         ]
 
         try:
-            completion = self._client.beta.chat.completions.parse(
-                model=self.config.model,
-                temperature=self.config.temperature,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            f"You assist {student_name}'s family with academic tracking. "
-                            "For each assignment marked 0 or Missing in Aspen SIS that never appeared "
-                            "in Canvas LMS, infer the probable cause (e.g., offline in-class worksheet, "
-                            "gradebook sync omission) and write a polite, concise 2-sentence inquiry draft."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": json.dumps(payload, ensure_ascii=False),
-                    },
-                ],
-                response_format=DiscrepancyTriageResponse,
+            parsed = self._structured_call(
+                system_prompt=(
+                    f"You assist {student_name}'s family with academic tracking. "
+                    "For each assignment marked 0 or Missing in Aspen SIS that never appeared "
+                    "in Canvas LMS, infer the probable cause (e.g., offline in-class worksheet, "
+                    "gradebook sync omission) and write a polite, concise 2-sentence inquiry draft."
+                ),
+                user_content=json.dumps(payload, ensure_ascii=False),
+                response_model=DiscrepancyTriageResponse,
             )
-            parsed = completion.choices[0].message.parsed
             if not parsed:
                 return assignments
 
@@ -213,7 +255,7 @@ class AgenticLLMHook:
         if (
             not self.config.enabled
             or not self.config.generate_daily_briefing
-            or self._client is None
+            or not self._is_ready()
         ):
             return None
 
@@ -240,26 +282,15 @@ class AgenticLLMHook:
         ]
 
         try:
-            completion = self._client.beta.chat.completions.parse(
-                model=self.config.model,
-                temperature=self.config.temperature,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            f"Create a crisp, actionable daily homework briefing for {student_name}. "
-                            "Prioritize Aspen-only missing/zero discrepancies first, then CRITICAL/HIGH "
-                            "items due soon. Keep bullet points under 18 words each."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": json.dumps(compact_items, ensure_ascii=False),
-                    },
-                ],
-                response_format=StudentDailyBriefing,
+            parsed = self._structured_call(
+                system_prompt=(
+                    f"Create a crisp, actionable daily homework briefing for {student_name}. "
+                    "Prioritize Aspen-only missing/zero discrepancies first, then CRITICAL/HIGH "
+                    "items due soon. Keep bullet points under 18 words each."
+                ),
+                user_content=json.dumps(compact_items, ensure_ascii=False),
+                response_model=StudentDailyBriefing,
             )
-            parsed = completion.choices[0].message.parsed
             return parsed.to_markdown() if parsed else None
         except Exception as exc:
             logger.warning("LLM daily briefing generation failed (graceful fallback): %s", exc)

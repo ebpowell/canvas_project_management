@@ -8,6 +8,12 @@ from canvas_tracker.decision_engine import (
     RuleBasedDecisionModel,
     build_decision_model,
 )
+from canvas_tracker.gemini_reconciler import (
+    GeminiCourseMatch,
+    GeminiCourseReconciliationResponse,
+    GeminiDatasetReconciler,
+    GeminiReconcilerConfig,
+)
 from canvas_tracker.llm_agent import (
     AgenticLLMHook,
     DiscrepancyTriageItem,
@@ -28,6 +34,10 @@ __all__ = [
     "RuleBasedDecisionModel",
     "build_decision_model",
     "AgenticLLMHook",
+    "GeminiCourseMatch",
+    "GeminiCourseReconciliationResponse",
+    "GeminiDatasetReconciler",
+    "GeminiReconcilerConfig",
     "DiscrepancyTriageItem",
     "DiscrepancyTriageResponse",
     "GrayZoneBatchResponse",

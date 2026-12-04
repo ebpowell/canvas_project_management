@@ -95,6 +95,8 @@ class UnifiedAssignment(BaseModel):
     aspen_score: str | None = None
     aspen_status: str | None = None
     match_confidence: float | None = None
+    match_method: str | None = None  # "fuzzy" | "gemini" | "llm_gray_zone"
+    match_reasoning: str | None = None
     is_discrepancy: bool = False
     inquiry_draft: str | None = None
 
@@ -326,6 +328,7 @@ class AssignmentReconciler:
                         aspen_score=a_rec.score_raw or a_rec.status_flag,
                         aspen_status=a_rec.status_flag,
                         match_confidence=round(best_score, 1),
+                        match_method="fuzzy",
                         is_discrepancy=False,
                     )
                 )
@@ -444,8 +447,106 @@ class AssignmentReconciler:
                         aspen_score=a_rec.score_raw or a_rec.status_flag,
                         aspen_status=a_rec.status_flag,
                         match_confidence=cand.fuzzy_score,
+                        match_method="llm_gray_zone",
                         is_discrepancy=False,
                     )
                 )
 
         return updated
+
+    def apply_gemini_matches(
+        self,
+        result: ReconciliationResult,
+        matched_pairs: list[tuple[str, str, float, str]],
+    ) -> ReconciliationResult:
+        """
+        Merge Gemini-confirmed (canvas_id, aspen_idx_str, confidence_pct, reasoning)
+        pairs into 'both' records and return an updated ReconciliationResult.
+        """
+        if not matched_pairs:
+            return result
+
+        updated_unified = list(result.unified_assignments)
+        remaining_canvas = dict(result.unmatched_canvas_map)
+        remaining_aspen = dict(result.unmatched_aspen_map)
+        merged_canvas_ids: set[str] = set()
+        merged_aspen_ids: set[str] = set()
+
+        for c_id, a_idx_str, confidence_pct, reasoning in matched_pairs:
+            c_key = str(c_id)
+            a_key = str(a_idx_str)
+            if c_key in merged_canvas_ids or a_key in merged_aspen_ids:
+                continue
+
+            c_rec = remaining_canvas.get(c_key)
+            a_rec = remaining_aspen.get(a_key)
+            if not c_rec or not a_rec:
+                continue
+
+            merged_canvas_ids.add(c_key)
+            merged_aspen_ids.add(a_key)
+            remaining_canvas.pop(c_key, None)
+            remaining_aspen.pop(a_key, None)
+
+            # Remove standalone canvas_ and aspen_ entries
+            updated_unified = [
+                u
+                for u in updated_unified
+                if u.uid != f"canvas_{c_key}"
+                and not (u.source == "aspen_only" and u.uid.endswith(f"_{a_key}"))
+            ]
+
+            merged_status = c_rec.status
+            if a_rec.is_missing_or_zero and c_rec.status not in {"Missing", "Late"}:
+                merged_status = "Missing"
+
+            updated_unified.append(
+                UnifiedAssignment(
+                    uid=f"both_{c_key}",
+                    course=a_rec.canonical_course_name or c_rec.course_name,
+                    name=c_rec.title,
+                    start_date=c_rec.start_date,
+                    due_date=c_rec.due_date,
+                    status=merged_status,
+                    source="both",
+                    link=c_rec.link,
+                    points_possible=c_rec.points_possible,
+                    grade_weight_pct=c_rec.grade_weight_pct,
+                    assignment_group_name=c_rec.assignment_group_name,
+                    canvas_score=c_rec.canvas_score,
+                    canvas_grade=c_rec.canvas_grade,
+                    excused=c_rec.excused,
+                    submitted_at=c_rec.submitted_at,
+                    lock_at=c_rec.lock_at,
+                    aspen_score=a_rec.score_raw or a_rec.status_flag,
+                    aspen_status=a_rec.status_flag,
+                    match_confidence=round(confidence_pct, 1),
+                    match_method="gemini",
+                    match_reasoning=reasoning,
+                    is_discrepancy=False,
+                )
+            )
+
+        # Prune any gray-zone candidates that were already resolved by Gemini
+        remaining_gray_zone = [
+            cand
+            for cand in result.gray_zone_candidates
+            if cand.candidate_id.split("_", 2)[1] not in merged_canvas_ids
+            and cand.candidate_id.split("_", 2)[2] not in merged_aspen_ids
+        ]
+
+        logger.info(
+            "Gemini reconciliation merged %d additional Canvas/Aspen pairs "
+            "(remaining canvas_only=%d, aspen_only=%d, gray_zone=%d)",
+            len(merged_canvas_ids),
+            len(remaining_canvas),
+            len(remaining_aspen),
+            len(remaining_gray_zone),
+        )
+
+        return ReconciliationResult(
+            unified_assignments=updated_unified,
+            gray_zone_candidates=remaining_gray_zone,
+            unmatched_canvas_map=remaining_canvas,
+            unmatched_aspen_map=remaining_aspen,
+        )
