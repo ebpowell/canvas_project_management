@@ -110,8 +110,8 @@ def _classify_aspen_score(
     text = raw_score.strip()
     upper = text.upper()
 
-    if not text or upper in {"--", "N/A", "UNG", "UNGRADED"}:
-        return None, None, None, "Ungraded", False
+    if not text or upper in {"--", "N/A", "UNG", "UNGRADED"} or "EXEMPT" in upper:
+        return None, None, None, "Exempt" if "EXEMPT" in upper else "Ungraded", False
 
     if upper in {"M", "MISSING", "INC", "INCOMPLETE"} or "MISSING" in upper:
         return 0.0, None, 0.0, "Missing", True
@@ -377,50 +377,63 @@ class AspenScraper:
         if not grid:
             return records
 
-        rows = grid.find_all("tr")
+        # Only read direct child rows of tbody/table so nested tables inside Score cells are skipped
+        tbody = grid.find("tbody", recursive=False) or grid
+        rows = tbody.find_all("tr", recursive=False)
         if len(rows) < 2:
             return records
 
-        headers = [th.get_text(strip=True).lower() for th in rows[0].find_all(["th", "td"])]
+        headers = [
+            th.get_text(" ", strip=True).lower()
+            for th in rows[0].find_all(["th", "td"], recursive=False)
+        ]
 
-        def _find_col(keywords: tuple[str, ...], default: int | None = None) -> int | None:
-            for idx, header in enumerate(headers):
-                if any(kw in header for kw in keywords):
-                    return idx
+        def _find_col(
+            keywords: tuple[str, ...],
+            default: int | None = None,
+            exclude: tuple[str, ...] = (),
+        ) -> int | None:
+            # Prefer earlier keywords in priority order across all headers
+            for kw in keywords:
+                for idx, header in enumerate(headers):
+                    if exclude and any(ex in header for ex in exclude):
+                        continue
+                    if kw in header:
+                        return idx
             return default
 
-        title_idx = _find_col(("title", "assignment", "name"), default=0)
+        title_idx = _find_col(("assignmentname", "assignment", "title", "name"), default=0)
         cat_idx = _find_col(("category", "type"))
-        assigned_idx = _find_col(("assigned", "date assigned"))
-        due_idx = _find_col(("due", "date due"))
-        score_idx = _find_col(("score", "grade", "points"))
+        assigned_idx = _find_col(("dateasgn", "date assigned", "assigned"))
+        due_idx = _find_col(("datedue", "date due", "due"))
+        score_idx = _find_col(("score", "grade", "points"), exclude=("possible",))
 
         for row in rows[1:]:
-            cells = row.find_all("td")
+            cells = row.find_all("td", recursive=False)
             if title_idx is None or len(cells) <= title_idx:
                 continue
 
-            title = cells[title_idx].get_text(strip=True)
+            title = cells[title_idx].get_text(" ", strip=True)
             if not title or title.lower() in {"no records found", "no matching records"}:
                 continue
 
             category = (
-                cells[cat_idx].get_text(strip=True)
+                cells[cat_idx].get_text(" ", strip=True)
                 if cat_idx is not None and len(cells) > cat_idx
                 else ""
             )
             assigned_raw = (
-                cells[assigned_idx].get_text(strip=True)
+                cells[assigned_idx].get_text(" ", strip=True)
                 if assigned_idx is not None and len(cells) > assigned_idx
                 else ""
             )
             due_raw = (
-                cells[due_idx].get_text(strip=True)
+                cells[due_idx].get_text(" ", strip=True)
                 if due_idx is not None and len(cells) > due_idx
                 else ""
             )
             score_raw = (
-                cells[score_idx].get_text(strip=True)
+                cells[score_idx].get_text(" ", strip=True)
                 if score_idx is not None and len(cells) > score_idx
                 else ""
             )

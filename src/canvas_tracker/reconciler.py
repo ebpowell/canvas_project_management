@@ -197,16 +197,27 @@ def _within_date_window(
     return abs((c_dt - a_dt).days) <= window_days
 
 
+def _normalize_course_name(name: str) -> str:
+    """Strip SIS/Canvas term and schedule prefixes like '2026-2027.FY 1(Mon-Tue): ALGEBRA 1'."""
+    cleaned = name.strip()
+    if ":" in cleaned:
+        prefix, suffix = cleaned.rsplit(":", 1)
+        if suffix.strip() and (
+            any(ch.isdigit() for ch in prefix) or "." in prefix or "(" in prefix
+        ):
+            cleaned = suffix.strip()
+    return " ".join(cleaned.lower().split())
+
+
 def _same_course(c_rec: CanvasAssignmentRecord, a_rec: AspenAssignmentRecord) -> bool:
-    """Match by explicit canvas_course_id mapping first, then canonical course name."""
+    """Match by explicit canvas_course_id mapping first, then normalized course name."""
     if a_rec.canvas_course_id is not None and c_rec.course_id is not None:
         return a_rec.canvas_course_id == c_rec.course_id
-    return (
-        fuzz.token_sort_ratio(
-            c_rec.course_name.lower(), a_rec.canonical_course_name.lower()
-        )
-        >= 85
-    )
+    c_norm = _normalize_course_name(c_rec.course_name)
+    a_norm = _normalize_course_name(a_rec.canonical_course_name)
+    if c_norm == a_norm:
+        return True
+    return fuzz.token_sort_ratio(c_norm, a_norm) >= 85
 
 
 class AssignmentReconciler:
