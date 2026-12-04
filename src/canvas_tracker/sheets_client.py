@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List, Optional, Union
 import gspread
 
+from canvas_tracker.aspen_scraper import AspenAssignmentRecord
 from canvas_tracker.config import StudentConfig, StudentEntryConfig
 from canvas_tracker.normalizer import NormalizedAssignment
 from canvas_tracker.reconciler import UnifiedAssignment
@@ -171,6 +172,84 @@ class GoogleSheetsSync:
             return True
         except Exception as exc:
             logger.error("Google Sheets sync failed for '%s': %s", entry.id, exc)
+            return False
+
+    def sync_aspen_tab(
+        self,
+        student: StudentEntryConfig | StudentConfig,
+        aspen_records: List[AspenAssignmentRecord],
+    ) -> bool:
+        """Write raw scraped Aspen records to a dedicated Aspen_Data_<Student> tab."""
+        if not self._client and not self.connect():
+            return False
+
+        entry = student.to_student_entry() if isinstance(student, StudentConfig) else student
+        aspen_tab = f"Aspen_Data_{entry.display_name}"
+
+        aspen_headers = [
+            "Aspen Course Code",
+            "Aspen Course Name",
+            "Canonical Course",
+            "Canvas Course ID",
+            "Assignment",
+            "Category",
+            "Assigned Date",
+            "Due Date",
+            "Score (Raw)",
+            "Score %",
+            "Status Flag",
+            "Missing/Zero",
+        ]
+
+        try:
+            aspen_rows: list[list[object]] = [aspen_headers]
+            sorted_records = sorted(
+                aspen_records,
+                key=lambda r: (r.aspen_course_name, r.due_date or "", r.title),
+            )
+            for r in sorted_records:
+                aspen_rows.append(
+                    [
+                        r.aspen_course_code,
+                        r.aspen_course_name,
+                        r.canonical_course_name,
+                        r.canvas_course_id if r.canvas_course_id is not None else "",
+                        r.title,
+                        r.category,
+                        r.assigned_date or "",
+                        r.due_date or "",
+                        r.score_raw,
+                        f"{r.score_pct:.1f}%" if r.score_pct is not None else "",
+                        r.status_flag,
+                        "YES" if r.is_missing_or_zero else "NO",
+                    ]
+                )
+
+            aspen_ws = self._get_or_create_tab(
+                aspen_tab,
+                rows=max(200, len(aspen_rows) + 10),
+                cols=len(aspen_headers),
+            )
+            if not aspen_ws:
+                return False
+
+            if aspen_ws.row_count < len(aspen_rows) or aspen_ws.col_count < len(aspen_headers):
+                aspen_ws.resize(
+                    rows=max(aspen_ws.row_count, len(aspen_rows) + 10),
+                    cols=max(aspen_ws.col_count, len(aspen_headers)),
+                )
+
+            aspen_ws.clear()
+            aspen_ws.update(range_name="A1", values=aspen_rows, value_input_option="USER_ENTERED")
+            logger.info(
+                "Synced %d raw Aspen records to tab '%s' for '%s'",
+                len(aspen_records),
+                aspen_tab,
+                entry.id,
+            )
+            return True
+        except Exception as exc:
+            logger.error("Aspen tab Google Sheets sync failed for '%s': %s", entry.id, exc)
             return False
 
 

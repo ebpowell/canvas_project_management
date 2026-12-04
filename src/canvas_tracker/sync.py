@@ -164,6 +164,11 @@ def process_student(
                 student=student,
                 assignments=scored_assignments,
             )
+            if student.aspen.enabled:
+                sheets_client.sync_aspen_tab(
+                    student=student,
+                    aspen_records=aspen_records,
+                )
         except Exception as exc:
             logger.error("Google Sheets sync failed for '%s': %s", student.id, exc)
 

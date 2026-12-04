@@ -185,6 +185,7 @@ class AspenScraper:
 
         submit_locator = page.locator(
             '#logonButton, button[name="logonButton"], input[name="logonButton"], '
+            '.login-button-container button.btn--primary, '
             'button:has-text("Log On"), input[value="Log On"], '
             'input[type="submit"], button[type="submit"]'
         ).first
@@ -198,8 +199,11 @@ class AspenScraper:
         await page.wait_for_load_state("networkidle", timeout=self.runtime.timeout_ms)
         await self._dump_debug_html(page, "post_logon")
 
-        # Verify login succeeded by checking for top navigation bar or error banner
-        error_el = await page.query_selector(".errorText, #errorMessage, .loginError")
+        # Verify login succeeded by checking for error banners/toasts (classic & Angular Aspen)
+        error_el = await page.query_selector(
+            '.toast-error .toast-message, .toast-error, [role="alertdialog"], '
+            '.errorText, #errorMessage, .loginError'
+        )
         if error_el:
             err_msg = (await error_el.inner_text()).strip()
             if err_msg:
@@ -245,8 +249,10 @@ class AspenScraper:
                 student_cfg.student_selector_name,
             )
 
-    async def _navigate_to_academics(self, page: Page) -> None:
-        """Open the Academics class list view."""
+    async def _navigate_to_academics(
+        self, page: Page, student_cfg: AspenStudentConfig | None = None
+    ) -> None:
+        """Open the Academics class list view and select the target student if a dropdown is present."""
         academics_tab = page.locator(
             'a:has-text("Academics"), td.navTab:has-text("Academics"), '
             'li:has-text("Academics"), span:has-text("Academics"), '
@@ -261,7 +267,43 @@ class AspenScraper:
 
         await academics_tab.click()
         await page.wait_for_load_state("networkidle", timeout=self.runtime.timeout_ms)
+
+        # In multi-child Family portals, Academics has a studentFilter dropdown (#selectedStudentOid)
+        if student_cfg and student_cfg.student_selector_name:
+            student_select = page.locator("select#selectedStudentOid, select[name='selectedStudentOid']").first
+            if await student_select.count() > 0:
+                target = student_cfg.student_selector_name.strip().lower()
+                options = await student_select.locator("option").all()
+                current_val = await student_select.input_value()
+                for opt in options:
+                    label = (await opt.inner_text()).strip()
+                    val = await opt.get_attribute("value")
+                    if val and target in label.lower():
+                        if val != current_val:
+                            logger.info("Switching Academics student filter to '%s'", label)
+                            async with page.expect_navigation(
+                                wait_until="networkidle",
+                                timeout=self.runtime.timeout_ms,
+                            ):
+                                await student_select.select_option(value=val)
+                        break
+
         await self._dump_debug_html(page, "academics_class_list")
+
+    @staticmethod
+    def _find_data_grid_table(soup: Any) -> Any:
+        """Locate the Aspen data table whether id/class is on <table> or wrapping <div>."""
+        table = soup.find("table", {"id": "dataGrid"}) or soup.find(
+            "table", class_=re.compile(r"listGrid|dataGrid", re.I)
+        )
+        if table:
+            return table
+        container = soup.find(id="dataGrid") or soup.find(
+            class_=re.compile(r"listGrid|dataGrid", re.I)
+        )
+        if container:
+            return container.find("table")
+        return None
 
     def _parse_class_rows(self, html: str) -> list[dict[str, str]]:
         """Extract course codes, course names, and row identifiers from Academics grid."""
@@ -269,9 +311,7 @@ class AspenScraper:
         courses: list[dict[str, str]] = []
 
         # Aspen data grids typically use id="dataGrid" or class="listGrid"
-        grid = soup.find("table", {"id": "dataGrid"}) or soup.find(
-            "table", class_=re.compile(r"listGrid|dataGrid", re.I)
-        )
+        grid = self._find_data_grid_table(soup)
         if not grid:
             logger.warning("Aspen Academics class grid table not found in DOM.")
             return courses
@@ -281,28 +321,38 @@ class AspenScraper:
             return courses
 
         headers = [th.get_text(strip=True).lower() for th in rows[0].find_all(["th", "td"])]
-        code_idx = next((i for i, h in enumerate(headers) if "course" in h or "number" in h), 0)
         desc_idx = next(
             (i for i, h in enumerate(headers) if "description" in h or "class" in h or "name" in h),
             1 if len(headers) > 1 else 0,
+        )
+        code_idx = next(
+            (i for i, h in enumerate(headers) if "course" in h or "number" in h),
+            desc_idx,
         )
 
         for row in rows[1:]:
             cells = row.find_all("td")
             if len(cells) <= max(code_idx, desc_idx):
                 continue
-            link = row.find("a", href=True)
+
+            # Prefer link in the description/code cell; avoid mailto: links
+            link = cells[desc_idx].find("a", href=True) or next(
+                (a for a in row.find_all("a", href=True) if not a["href"].startswith("mailto:")),
+                None,
+            )
             if not link:
                 continue
 
-            course_code = cells[code_idx].get_text(strip=True)
             course_name = cells[desc_idx].get_text(strip=True)
+            course_code = cells[code_idx].get_text(strip=True) or course_name
+            row_oid = str(cells[desc_idx].get("id") or "")
             courses.append(
                 {
                     "course_code": course_code,
                     "course_name": course_name,
                     "link_text": link.get_text(strip=True),
                     "href": link["href"],
+                    "row_oid": row_oid,
                 }
             )
 
@@ -323,9 +373,7 @@ class AspenScraper:
         canonical_name = mapping.canonical_name if mapping else course_name
         canvas_id = mapping.canvas_course_id if mapping else None
 
-        grid = soup.find("table", {"id": "dataGrid"}) or soup.find(
-            "table", class_=re.compile(r"listGrid|dataGrid", re.I)
-        )
+        grid = self._find_data_grid_table(soup)
         if not grid:
             return records
 
@@ -434,7 +482,7 @@ class AspenScraper:
             try:
                 await self._login(page, student_cfg)
                 await self._select_family_student(page, student_cfg)
-                await self._navigate_to_academics(page)
+                await self._navigate_to_academics(page, student_cfg)
 
                 courses = self._parse_class_rows(await page.content())
                 logger.info("Discovered %d Aspen courses to inspect", len(courses))
@@ -446,23 +494,30 @@ class AspenScraper:
 
                     try:
                         # Open class details from Academics list
-                        class_link = page.locator(f'a:has-text("{course["link_text"]}")').first
-                        await class_link.click()
-                        await page.wait_for_load_state(
-                            "networkidle", timeout=self.runtime.timeout_ms
-                        )
-
-                        # Click 'Assignments' side-tab inside the class view
-                        assignments_side_tab = page.locator(
-                            'a:has-text("Assignments"), td:has-text("Assignments")'
-                        ).first
-                        if await assignments_side_tab.count() > 0:
-                            await assignments_side_tab.click()
-                            await page.wait_for_load_state(
-                                "networkidle", timeout=self.runtime.timeout_ms
-                            )
+                        row_oid = course.get("row_oid")
+                        if row_oid:
+                            class_link = page.locator(f'td#{row_oid} a').first
+                        else:
+                            class_link = page.locator(f'a:has-text("{course["link_text"]}")').first
+                        async with page.expect_navigation(
+                            wait_until="networkidle", timeout=self.runtime.timeout_ms
+                        ):
+                            await class_link.click()
 
                         safe_code = re.sub(r"[^A-Za-z0-9_-]", "_", code)
+                        await self._dump_debug_html(page, f"class_detail_{safe_code}")
+
+                        # Click 'Assignments' side-tab link inside the class view
+                        # (use <a> only; td:has-text matches outer layout cells that don't navigate)
+                        assignments_side_tab = page.locator(
+                            'a:has-text("Assignments"), a[title*="Assignments" i]'
+                        ).first
+                        if await assignments_side_tab.count() > 0:
+                            async with page.expect_navigation(
+                                wait_until="networkidle", timeout=self.runtime.timeout_ms
+                            ):
+                                await assignments_side_tab.click()
+
                         await self._dump_debug_html(page, f"assignments_{safe_code}")
 
                         course_records = self._parse_assignments_grid(
@@ -481,15 +536,16 @@ class AspenScraper:
 
                         # Throttle requests and return to Academics class list
                         await asyncio.sleep(self.runtime.throttle_seconds)
-                        await self._navigate_to_academics(page)
+                        await self._navigate_to_academics(page, student_cfg)
 
-                    except PlaywrightTimeoutError:
+                    except PlaywrightTimeoutError as exc:
                         logger.error(
-                            "Timeout scraping Aspen course %s (%s); attempting recovery",
+                            "Timeout scraping Aspen course %s (%s): %s; attempting recovery",
                             code,
                             name,
+                            exc,
                         )
-                        await self._navigate_to_academics(page)
+                        await self._navigate_to_academics(page, student_cfg)
 
             finally:
                 await context.close()
