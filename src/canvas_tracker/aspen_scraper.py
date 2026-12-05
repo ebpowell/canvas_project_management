@@ -125,7 +125,7 @@ def _classify_aspen_score(
         if earned == 0.0 and possible > 0:
             return earned, possible, 0.0, "Zero", True
         if pct < low_grade_threshold:
-            return earned, possible, pct, "Low", True
+            return earned, possible, pct, "Low", False
         return earned, possible, pct, "Graded", False
 
     # Match standalone percentage or numeric value: e.g. "0", "0.0", "55%"
@@ -135,7 +135,7 @@ def _classify_aspen_score(
         if val == 0.0:
             return 0.0, None, 0.0, "Zero", True
         if "%" in text and val < low_grade_threshold:
-            return val, 100.0, val, "Low", True
+            return val, 100.0, val, "Low", False
         return val, None, val if "%" in text else None, "Graded", False
 
     return None, None, None, text, False

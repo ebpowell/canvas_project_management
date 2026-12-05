@@ -46,7 +46,7 @@ class GeminiReconcilerConfig(BaseModel):
 
     enabled: bool = False
     api_key: str = ""
-    model: str = "gemini-2.5-flash"
+    model: str = "gemini-3.5-flash-lite"
     temperature: float = 0.0
     timeout_seconds: float = 45.0
     min_confidence: float = Field(default=0.75, ge=0.0, le=1.0)
@@ -362,8 +362,9 @@ class GeminiDatasetReconciler:
                 )
             except Exception as exc:
                 logger.warning(
-                    "Gemini reconciliation failed for course '%s' (graceful fallback): %s",
+                    "Gemini reconciliation failed for course '%s' (model=%s, graceful fallback): %s",
                     course_key,
+                    self.config.model,
                     exc,
                 )
                 continue

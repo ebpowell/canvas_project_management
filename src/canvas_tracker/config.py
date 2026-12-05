@@ -201,7 +201,7 @@ def load_app_config(config_path: Path) -> AppConfig:
         )
         cfg.global_defaults.llm_agent.model = os.getenv(
             "GEMINI_MODEL",
-            os.getenv("LLM_MODEL", "gemini-2.5-flash"),
+            os.getenv("LLM_MODEL", "gemini-3.5-flash-lite"),
         )
     else:
         cfg.global_defaults.llm_agent.api_key = os.getenv(

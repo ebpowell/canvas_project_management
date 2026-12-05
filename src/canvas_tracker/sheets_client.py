@@ -125,6 +125,7 @@ class GoogleSheetsSync:
             "Canvas Grade",
             "Submitted At",
             "Lock Date",
+            "Timeliness",
         ]
         disc_headers = [
             "Course",
