@@ -45,6 +45,9 @@ class CanvasAssignmentRecord(BaseModel):
     canvas_score: float | None = None
     canvas_grade: str | None = None
     excused: bool = False
+    is_late: bool = False
+    seconds_late: int | None = None
+    points_deducted: float | None = None
     submitted_at: str | None = None
     lock_at: str | None = None
     link: str = ""
@@ -90,11 +93,16 @@ class UnifiedAssignment(BaseModel):
     canvas_score: float | None = None
     canvas_grade: str | None = None
     excused: bool = False
+    is_late: bool = False
+    seconds_late: int | None = None
+    points_deducted: float | None = None
     submitted_at: str | None = None
     lock_at: str | None = None
     aspen_score: str | None = None
     aspen_status: str | None = None
     match_confidence: float | None = None
+    match_method: str | None = None  # "fuzzy" | "gemini" | "llm_gray_zone"
+    match_reasoning: str | None = None
     is_discrepancy: bool = False
     inquiry_draft: str | None = None
 
@@ -104,8 +112,28 @@ class UnifiedAssignment(BaseModel):
     recommended_action: str = "MONITOR"
     rationale: str = ""
 
+    def timeliness_label(self) -> str:
+        """Human-readable Canvas submission timeliness string (e.g. 'On Time', 'Late (2d)')."""
+        if self.is_late:
+            if self.seconds_late and self.seconds_late > 0:
+                if self.seconds_late >= 86400:
+                    dur = f"{round(self.seconds_late / 86400, 1):g}d"
+                elif self.seconds_late >= 3600:
+                    dur = f"{round(self.seconds_late / 3600, 1):g}h"
+                else:
+                    dur = "<1h"
+                label = f"Late ({dur})"
+            else:
+                label = "Late"
+            if self.points_deducted and self.points_deducted > 0:
+                label += f" [-{self.points_deducted:g} pts]"
+            return label
+        if self.submitted_at:
+            return "On Time"
+        return ""
+
     def to_sheet_row(self) -> list[Any]:
-        """Return 15-column row for Google Sheets Raw_Data tab."""
+        """Return 16-column row for Google Sheets Raw_Data tab."""
         weight_or_pts = (
             f"{self.grade_weight_pct}%"
             if self.grade_weight_pct is not None
@@ -133,6 +161,7 @@ class UnifiedAssignment(BaseModel):
             self.canvas_grade or "",
             self.submitted_at or "",
             self.lock_at or "",
+            self.timeliness_label(),
         ]
 
     def to_discrepancy_row(self) -> list[Any]:
@@ -207,6 +236,26 @@ def _normalize_course_name(name: str) -> str:
         ):
             cleaned = suffix.strip()
     return " ".join(cleaned.lower().split())
+
+
+def _merge_status(canvas_status: str, a_rec: AspenAssignmentRecord) -> str:
+    """
+    Reconcile Canvas status against Aspen's official gradebook status.
+    - Aspen Missing / Zero -> "Missing"
+    - Aspen Graded -> "Graded" (overrides stale Canvas Upcoming/Late/Missing)
+    - Aspen Low (non-zero graded below threshold) -> "Low Grade"
+    - Aspen Exempt -> "Excused"
+    - Aspen Ungraded -> keep Canvas status
+    """
+    if a_rec.is_missing_or_zero or a_rec.status_flag in {"Missing", "Zero"}:
+        return "Missing"
+    if a_rec.status_flag == "Graded":
+        return "Graded"
+    if a_rec.status_flag == "Low":
+        return "Low Grade"
+    if a_rec.status_flag == "Exempt":
+        return "Excused"
+    return canvas_status
 
 
 def _same_course(c_rec: CanvasAssignmentRecord, a_rec: AspenAssignmentRecord) -> bool:
@@ -297,13 +346,7 @@ class AssignmentReconciler:
                 matched_canvas_ids.add(c_key)
                 matched_aspen_indices.add(a_idx)
 
-                # Promote status if Aspen already marked the synced item Missing/Zero
-                merged_status = best_c_rec.status
-                if a_rec.is_missing_or_zero and best_c_rec.status not in {
-                    "Missing",
-                    "Late",
-                }:
-                    merged_status = "Missing"
+                merged_status = _merge_status(best_c_rec.status, a_rec)
 
                 unified.append(
                     UnifiedAssignment(
@@ -321,11 +364,15 @@ class AssignmentReconciler:
                         canvas_score=best_c_rec.canvas_score,
                         canvas_grade=best_c_rec.canvas_grade,
                         excused=best_c_rec.excused,
+                        is_late=best_c_rec.is_late,
+                        seconds_late=best_c_rec.seconds_late,
+                        points_deducted=best_c_rec.points_deducted,
                         submitted_at=best_c_rec.submitted_at,
                         lock_at=best_c_rec.lock_at,
                         aspen_score=a_rec.score_raw or a_rec.status_flag,
                         aspen_status=a_rec.status_flag,
                         match_confidence=round(best_score, 1),
+                        match_method="fuzzy",
                         is_discrepancy=False,
                     )
                 )
@@ -369,6 +416,9 @@ class AssignmentReconciler:
                     canvas_score=c_rec.canvas_score,
                     canvas_grade=c_rec.canvas_grade,
                     excused=c_rec.excused,
+                    is_late=c_rec.is_late,
+                    seconds_late=c_rec.seconds_late,
+                    points_deducted=c_rec.points_deducted,
                     submitted_at=c_rec.submitted_at,
                     lock_at=c_rec.lock_at,
                 )
@@ -430,7 +480,7 @@ class AssignmentReconciler:
                         name=c_rec.title,
                         start_date=c_rec.start_date,
                         due_date=c_rec.due_date,
-                        status="Missing" if a_rec.is_missing_or_zero else c_rec.status,
+                        status=_merge_status(c_rec.status, a_rec),
                         source="both",
                         link=c_rec.link,
                         points_possible=c_rec.points_possible,
@@ -439,13 +489,115 @@ class AssignmentReconciler:
                         canvas_score=c_rec.canvas_score,
                         canvas_grade=c_rec.canvas_grade,
                         excused=c_rec.excused,
+                        is_late=c_rec.is_late,
+                        seconds_late=c_rec.seconds_late,
+                        points_deducted=c_rec.points_deducted,
                         submitted_at=c_rec.submitted_at,
                         lock_at=c_rec.lock_at,
                         aspen_score=a_rec.score_raw or a_rec.status_flag,
                         aspen_status=a_rec.status_flag,
                         match_confidence=cand.fuzzy_score,
+                        match_method="llm_gray_zone",
                         is_discrepancy=False,
                     )
                 )
 
         return updated
+
+    def apply_gemini_matches(
+        self,
+        result: ReconciliationResult,
+        matched_pairs: list[tuple[str, str, float, str]],
+    ) -> ReconciliationResult:
+        """
+        Merge Gemini-confirmed (canvas_id, aspen_idx_str, confidence_pct, reasoning)
+        pairs into 'both' records and return an updated ReconciliationResult.
+        """
+        if not matched_pairs:
+            return result
+
+        updated_unified = list(result.unified_assignments)
+        remaining_canvas = dict(result.unmatched_canvas_map)
+        remaining_aspen = dict(result.unmatched_aspen_map)
+        merged_canvas_ids: set[str] = set()
+        merged_aspen_ids: set[str] = set()
+
+        for c_id, a_idx_str, confidence_pct, reasoning in matched_pairs:
+            c_key = str(c_id)
+            a_key = str(a_idx_str)
+            if c_key in merged_canvas_ids or a_key in merged_aspen_ids:
+                continue
+
+            c_rec = remaining_canvas.get(c_key)
+            a_rec = remaining_aspen.get(a_key)
+            if not c_rec or not a_rec:
+                continue
+
+            merged_canvas_ids.add(c_key)
+            merged_aspen_ids.add(a_key)
+            remaining_canvas.pop(c_key, None)
+            remaining_aspen.pop(a_key, None)
+
+            # Remove standalone canvas_ and aspen_ entries
+            updated_unified = [
+                u
+                for u in updated_unified
+                if u.uid != f"canvas_{c_key}"
+                and not (u.source == "aspen_only" and u.uid.endswith(f"_{a_key}"))
+            ]
+
+            merged_status = _merge_status(c_rec.status, a_rec)
+
+            updated_unified.append(
+                UnifiedAssignment(
+                    uid=f"both_{c_key}",
+                    course=a_rec.canonical_course_name or c_rec.course_name,
+                    name=c_rec.title,
+                    start_date=c_rec.start_date,
+                    due_date=c_rec.due_date,
+                    status=merged_status,
+                    source="both",
+                    link=c_rec.link,
+                    points_possible=c_rec.points_possible,
+                    grade_weight_pct=c_rec.grade_weight_pct,
+                    assignment_group_name=c_rec.assignment_group_name,
+                    canvas_score=c_rec.canvas_score,
+                    canvas_grade=c_rec.canvas_grade,
+                    excused=c_rec.excused,
+                    is_late=c_rec.is_late,
+                    seconds_late=c_rec.seconds_late,
+                    points_deducted=c_rec.points_deducted,
+                    submitted_at=c_rec.submitted_at,
+                    lock_at=c_rec.lock_at,
+                    aspen_score=a_rec.score_raw or a_rec.status_flag,
+                    aspen_status=a_rec.status_flag,
+                    match_confidence=round(confidence_pct, 1),
+                    match_method="gemini",
+                    match_reasoning=reasoning,
+                    is_discrepancy=False,
+                )
+            )
+
+        # Prune any gray-zone candidates that were already resolved by Gemini
+        remaining_gray_zone = [
+            cand
+            for cand in result.gray_zone_candidates
+            if cand.candidate_id.split("_", 2)[1] not in merged_canvas_ids
+            and cand.candidate_id.split("_", 2)[2] not in merged_aspen_ids
+        ]
+
+        logger.info(
+            "Gemini reconciliation merged %d additional Canvas/Aspen pairs "
+            "(remaining canvas_only=%d, aspen_only=%d, gray_zone=%d)",
+            len(merged_canvas_ids),
+            len(remaining_canvas),
+            len(remaining_aspen),
+            len(remaining_gray_zone),
+        )
+
+        return ReconciliationResult(
+            unified_assignments=updated_unified,
+            gray_zone_candidates=remaining_gray_zone,
+            unmatched_canvas_map=remaining_canvas,
+            unmatched_aspen_map=remaining_aspen,
+        )

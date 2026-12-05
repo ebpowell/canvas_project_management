@@ -1,0 +1,5446 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html lang="en" style="overflow-x: hidden;"><head>
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<link rel="SHORTCUT ICON" href="images/favicon.ico">
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <script src="js/external/lodash/lodash.3.8.0.compat.min.js?version=2026.2.6.228" type="text/javascript"></script>
+  <script src="js/external/json/json2.js?version=2026.2.6.228" type="text/javascript"></script>
+  <script src="js/external/jquery/jquery-3.5.1.min.js?version=2026.2.6.228" type="text/javascript"></script>
+  <script src="js/jquery-ui-1.12.1.min.js?version=2026.2.6.228" type="text/javascript"></script>
+  <script src="js/external/quicktags/quicktags-1.3.1-concat.js?version=2026.2.6.228" type="text/javascript"></script>
+
+
+<script src="js/jquery-common.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/common.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/hoverText.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/menu.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/locale/date-en-US.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/dateTime.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/dependencyHandler.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/dynamicPickList.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/resourceGrabber.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/messageWindow.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/help.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/grid.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/commentBank.js?version=2026.2.6.228" type="text/javascript"></script>
+
+
+  <script src="js/modules/seatingChartDesign.js?version=2026.2.6.228" type="text/javascript"></script>
+
+<script src="js/rteditor/richTextEditor.js?version=2026.2.6.228" type="text/javascript"></script>
+
+<script language="JavaScript">
+window.name = "root_aspen_window";
+SYSTEM_LOCALE = 'en_US';
+includeStylesheet('family');
+sessionId = 'v7oMtCvu6ROpeEUmq1DyZlqa-5iWdwlx24FjADRc';
+resetSessionTimeout( 900 );
+sessionTimeoutMessage1 = 'Your session will expire in less than one minute.';
+sessionTimeoutMessage2 = 'Would you like to continue with your session?';
+sessionExpiredMessage = 'Your session has expired at';
+updateSessionTimeout();
+function onLoad()
+{
+makeTabsClickable();
+scrollToCoordinates();
+if (this.resizeFrames)
+{
+resizeFrames();
+}
+if (this.updateCheckboxViews)
+{
+updateCheckboxViews();
+}
+
+initializeDetailValidator();
+
+}
+
+
+$(function () {
+$("#c2colorRef").hide();
+$("#applicationTitlePreSpacer").css("width","5px");
+$("#applicationSubtitlePreSpacer").css("width","5px");
+$("#applicationSubtitlePostSpacer").hide();
+$(".menuGutter").hide();
+$("#layoutHeaderPostSpacer").hide();
+$(".menuSeparator img").hide();
+$(".menuSeparator").css("height","2px");
+document.documentElement.style.overflowX = 'hidden';
+});
+
+
+</script><link rel="StyleSheet" href="css/common-mo.css" type="text/css" media="screen"><link rel="StyleSheet" href="css/colorPatternPicker.css" type="text/css"><link rel="StyleSheet" href="css/family.css" type="text/css" media="screen">
+
+
+
+<title>Aspen: Assignments</title>
+<!-- Start Analytics -->
+<script>
+var trackAnalytics = false;
+
+var analyticUserView = 'Family view';
+var analyticUserRole = 'Contact';
+var districtName = 'Knox County School District';
+
+var aspenVersion = '2026.2.6.228';
+</script>
+<script src="js/analyticsCore.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/reader-accessibility.js"></script></head>
+
+<body class="bodyBackground" onload="onLoad()">
+<div id="overlay" style="display: none; z-index: 500; position: fixed; left: 0; right: 0; bottom: 0; top: 0; background-color: rgba(0,0,0,0.5);"></div>
+<div id="spellingMenu" class="suggestionMenu spellCheckBackground"></div>
+
+<form name="portalAssignmentListForm" method="post" action="/aspen/portalAssignmentList.do"><div><input type="hidden" name="org.apache.struts.taglib.html.TOKEN" value="4acab3e3f106539809ff8d28e9dc3aa8"></div>
+<input type="hidden" id="userEvent" name="userEvent" value="930">
+<input type="hidden" id="userParam" name="userParam" value="">
+<input type="hidden" id="operationId" name="operationId" value="">
+<input type="hidden" id="deploymentId" name="deploymentId" value="tn-knox">
+<input type="hidden" id="scrollX" name="scrollX" value="0">
+<input type="hidden" id="scrollY" name="scrollY" value="0">
+<input type="hidden" id="formFocusField" name="formFocusField" value="">
+<input type="hidden" name="formContents" value="">
+<input type="hidden" name="formContentsDirty" value="">
+<input type="hidden" name="maximized" value="false">
+
+
+
+
+<script language="JavaScript">
+var DETAIL_VALIDATOR_EVENTS = ['0',
+'60',
+'70',
+'80',
+'90',
+'930'];
+var DETAIL_VALIDATOR_FORM_CONTENT_KEY = '';
+var DETAIL_VALIDATOR_INDEPENDENT_SAVE = 'false';
+var DETAIL_VALIDATOR_BYPASS_WARNING = 'false';
+var DETAIL_VALIDATOR_UNSAVED_WARNING = 'Your changes have not been saved.';
+</script>
+<script src="js/detailValidator.js?version=2026.2.6.228" type="text/javascript"></script>
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+
+<tbody><tr class="layoutHeader" id="layoutHeader">
+<td id="header">
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tbody><tr>
+<td>
+<div id="topTitleBar" style="">
+
+
+
+
+
+
+
+
+
+
+<!--[if lte IE 6]>
+<script src="js/supersleight-min.js?version=2026.2.6.228" type="text/javascript"></script>
+<![endif]-->
+
+
+
+<iframe id="downloadFrame" src="javascript:false;" style="display: none"></iframe>
+
+
+
+<script language="Javascript">
+function confirmLogout()
+{
+if (confirm('Do you really want to log off and end your session?'))
+{
+window.open('logout.do', '_top');
+}
+}
+</script>
+<table width="100%" border="0" cellpadding="0" cellspacing="0" height="55px" style="float:left;"> <tbody><tr>
+
+<td valign="top" width="50%">
+<table cellpadding="0" cellspacing="0" border="0" style="height: 100%;">
+<tbody><tr valign="top">
+
+<td rowspan="1" class="applicationTitle lightTitle" style="vertical-align: middle" valign="middle">
+
+<span style="padding-left: 10px;">
+Knox County School District 2026-2027
+</span>
+</td>
+</tr>
+<tr>
+
+<td class="applicationSubtitle lightTitle">
+<span style="padding-left: 10px;">
+POWELL, ERIC
+</span>
+</td>
+
+</tr>
+</tbody></table>
+</td>
+<td align="center">
+
+</td>
+<td align="right" width="40%">
+<div style="float: right;">
+<table border="0" cellspacing="0" cellpadding="0" style="margin-left: auto; margin-right: auto">
+<tbody><tr><td>
+
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td>
+<table border="0" cellspacing="0" cellpadding="0">
+<tbody><tr>
+<td>
+<div id="userPreferenceMenu" class="toolbarText pointer toolbarItem" tabindex="0">
+POWELL, ERIC
+<img src="images/white_down_arrow.png" class="whiteDownArrow" alt="white down arrow">
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<div id="userPreferenceMenuPane" class="menuPane menuPlainBackground c2Border-left">
+<table border="0" cellspacing="0" cellpadding="0">
+<tbody><tr id="userPreferenceContext" tabindex="0" class="pointer">
+<td nowrap="" class="menuOptionFullPadding">Set preferences</td>
+<td nowrap="" class="menuOptionFullPadding" width="1" align="right">&nbsp;</td>
+</tr>
+</tbody></table>
+</div>
+</td>
+</tr>
+</tbody></table>
+</td>
+<script language="Javascript">
+var userPreferenceMenu = new Menu('userPreferenceMenu', null, 'menuItemHighlight pointer', 'pointer');
+userPreferenceMenu.addOption('userPreferenceContext', 'doNamedPopup(\'userPreferences.do\',\'500\',\'450\',\'preferencesPopup\',\'scrollbars=1,resizable=1,menubar=0,location=0\');');
+</script>
+
+<td>
+<div class="toolbarPadding toolbarItem" nowrap="" onmouseover="this.className = 'toolbarPadding toolbarItem c2Background'" onmouseout="this.className = 'toolbarPadding toolbarItem'">
+<a href="javascript:confirmLogout();" class="toolbarText"><span class="fa fa-sign-out" style="padding-right:5px;"></span>Log Off</a>
+</div>
+</td>
+</tr>
+</tbody></table>
+</div>
+</td>
+</tr>
+</tbody></table>
+
+</div>
+</td>
+</tr>
+<tr>
+<td>
+
+<!--         <span id="autoSaveDebugButton">&nbsp;</span>-->
+
+<div id="c2colorRef" class="c2color" style="display: none;"> </div>
+<div id="topMenuBar" style="">
+<div id="topMenuBarLeft" class="topMenuLeftScroll">
+<img src="images/previous-arrow-white-black-border.png" style="color: transparent;" alt="previous arrow white black border">
+</div>
+<div id="actualTopMenuBar" class="topMenuCenter">
+
+
+
+
+
+
+
+
+<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+<tbody><tr>
+
+
+</tr></tbody><tbody style="display: inline-block">
+<tr><td width="1" id="left-arrow-container" class="c1Background navTabBackground" nowrap="" onmouseover="this.className = 'navTabBackgroundHover'" onmouseout="this.className = 'navTabBackground c1Background'" style="display: none">
+<div class="arrowToLeft"></div>
+</td>
+</tr></tbody>
+<tbody id="topTabs" style="width: 100%; display:inline-block; overflow:hidden">
+<tr><td style="width: 80px; text-align: center;" class="c1Background navTabBackground" nowrap="" onmouseover="this.className = 'navTabBackgroundHover'" onmouseout="this.className = 'navTabBackground c1Background'">
+<a href="/aspen/home.do" class="navTab">Pages</a>
+</td>
+
+
+
+
+<!-- D-25797 We do not want to display the tab if the user does not have a role with access to the tab. -->
+
+
+<td width="1" class="navTabDividerSolid"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+<td width="1" class="c1Background navTabBackground" nowrap="" onmouseover="this.className = 'navTabBackgroundHover '" onmouseout="this.className = 'navTabBackground c1Background'">
+<a href="/aspen/genericDetail.do?navkey=family.std.list.detail" class="navTab" title="Family tab">Family</a>
+</td>
+
+
+
+<!-- D-25797 We do not want to display the tab if the user does not have a role with access to the tab. -->
+
+
+<td width="1" class="navTabDividerSolid"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+<td width="1" class=" navTabBackgroundSelected" nowrap="">
+<a href="/aspen/portalClassList.do?navkey=academics.classes.list" class="navTab" title="Academics tab">Academics</a>
+</td>
+
+
+
+<!-- D-25797 We do not want to display the tab if the user does not have a role with access to the tab. -->
+
+
+<td width="1" class="navTabDividerSolid"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+<td width="1" class="c1Background navTabBackground" nowrap="" onmouseover="this.className = 'navTabBackgroundHover '" onmouseout="this.className = 'navTabBackground c1Background'">
+<a href="/aspen/planner.do?navkey=plannerCalendar.plannerView.planner" class="navTab" title="Calendar">Calendar</a>
+</td>
+
+
+
+
+<td width="1" class="navTabDividerSolid"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+<td width="100%" class="navTabBackground c1Background"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+</tr></tbody>
+<tbody style="display: inline-block">
+<tr><td width="1" id="right-arrow-container" class="c1Background navTabBackground" nowrap="" onmouseover="this.className = 'navTabBackgroundHover'" onmouseout="this.className = 'navTabBackground c1Background'" style="display: none">
+<div class="arrowToRight"></div>
+</td>
+</tr></tbody>
+
+</table>
+
+</div>
+<div id="topMenuBarRight" class="topMenuRightScroll">
+<img src="images/next-arrow-white-black-border.png" style="color: transparent;" alt="next arrow white black border">
+</div>
+</div>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+
+
+
+
+<tr>
+<td>
+<div id="contentArea" class="contentPad">
+<table class="breadcrumbsOuterContainer" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tbody><tr>
+<td id="breadcrumbsContainer">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table cellpadding="0" cellspacing="0" border="0">
+<tbody><tr>
+<td id="bodytop" class="breadcrumbs"><h1 class="reset_style_h1_top">
+
+<a id="link_topNode" href="https://tn-knox.myfollett.com/aspen/portalClassList.do?navkey=academics.classes.list&amp;maximized=false" title="List of my current classes">
+Classes
+</a> :: <a href="portalClassDetail.do?navkey=academics.classes.list.detail">POWELL, JAMES - 609500000-005 - NIC COMPUTER SCI FOUNDATIONS</a>
+<img src="images/spacer.gif" height="1" width="2" style="display: block;" alt=" ">
+
+</h1></td>
+
+<td>
+<img src="images/spacer.gif" height="1" width="2" style="display: block;" alt=" ">
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+<img src="images/spacer.gif" height="27" width="1" style="display: block;" alt=" ">
+</td>
+</tr>
+</tbody></table>
+
+</td>
+<td align="right">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table cellpadding="0" cellspacing="0" border="0">
+<tbody><tr>
+<td nowrap="">
+<button id="firstButton" class="navIconFlat navIconFlatPointer" type="button" name="firstButton" onclick="doSubmit(80, this.form)" title="Go to the first record">
+<div class="navIconGeneral navFirst"></div>
+</button>
+<button id="previousButton" class="navIconFlat navIconFlatPointer" type="button" name="previousButton" onclick="doSubmit(70, this.form)" title="Go to the previous record">
+<div class="navIconGeneral navPrevious"></div>
+</button>  
+<button type="button" class="navIconFlat navIconFlatPointer" name="searchButton" id="searchButton" onclick="doPickList('jumpToPicklist.do', '700', '470')" title="Find">
+<div class="navIconGeneral navSearch"></div>
+</button> 
+<button id="nextButton" class="navIconFlat navIconFlatPointer" type="button" name="nextButton" onclick="doSubmit(60, this.form)" title="Go to the next record">
+<div class="navIconGeneral navNext"></div>
+</button>
+<button id="lastButton" class="navIconFlat navIconFlatPointer" type="button" name="lastButton" onclick="doSubmit(90, this.form)" title="Go to the last record">
+<div class="navIconGeneral navLast"></div>
+</button>
+</td>
+</tr>
+</tbody></table>
+
+
+<script language="Javascript">
+function expandSearchString()
+{
+if (document.getElementById("searchStringDiv").style.visibility == "hidden")
+{
+document.getElementById("searchStringDiv").style.visibility = "visible";
+document.getElementById("searchStringNameID").focus();
+}
+else
+{
+document.getElementById("searchStringDiv").style.visibility = "hidden";
+}
+}
+function redirectWithSearch(studentOID)
+{
+var nameOrId = document.getElementById("searchStringNameID").value;
+var last = document.getElementById("searchStringLast").value;
+if ((nameOrId == null || nameOrId == '') && (last == null || last == ''))
+{
+var elem = document.getElementById("searchErrorMessage");
+var changeVal = grabResource("studentSearch.missingFields");
+//Cross browser fix
+//innerText - chrome
+//textContent - firefox
+//error on innerText -> setting the sibling -> IE
+try
+{
+elem.innerText = changeVal;
+elem.textContent = changeVal;
+}
+catch(err)
+{
+elem.nextSibling.data = changeVal;
+}
+}
+else
+{
+var first = document.getElementById("searchStringFirst").value;
+var gradeLevel = document.getElementById("searchStringGradeLevel").value;
+var gender = document.getElementById("searchStringGender").value;
+var dob = document.getElementById("searchStringDOB").value;
+var pathname = document.location["pathname"];
+var navKey = document.location["search"];
+var deploymentId = "tn-knox";
+navKey = removeParam(navKey, 'nameID');
+navKey = removeParam(navKey, 'last');
+navKey = removeParam(navKey, 'first');
+navKey = removeParam(navKey, 'gradeLevel');
+navKey = removeParam(navKey, 'gender');
+navKey = removeParam(navKey, 'dob');
+navKey = removeParam(navKey, 'studentOID');
+//If there is no navKey, we need a ? to say we have params. If there is one, we need to add an identifier for the end of it
+if (navKey.indexOf('?') < 0)
+{
+navKey = '?';
+}
+else
+{
+navKey = navKey + '&';
+}
+var resouce = rewriteUrl('searchString.do?navkey=' + navKey +
+'&nameID=' + nameOrId +
+'&last=' + last +
+'&first=' + first +
+'&gradeLevel=' + gradeLevel +
+'&gender=' + gender +
+'&dob=' + dob +
+'&studentOID=' + studentOID +
+'&deploymentId=' + deploymentId);
+$.ajax({
+type: "GET",
+url: resouce,
+async: false,
+success: function()
+{
+doSubmit(0, document.forms[0]);
+},
+error: function(){$("#sra-status").text("Communication failure");},
+cache: false
+});
+}
+}
+function removeParam(navKey, param)
+{
+var paramLocation = navKey.indexOf(param);
+if (paramLocation > -1)
+{
+var amperLocation = navKey.indexOf('&', paramLocation);
+if (amperLocation > -1)
+{
+return navKey.substring(0, paramLocation) +	navKey.substring(amperLocation + 1, navKey.length)
+}
+else
+{
+//There is the last param in the list, so we need to remove the previous &
+return navKey.substring(0, paramLocation - 1);
+}
+}
+return navKey;
+}
+</script>
+<style type="text/css">
+span.button-text {
+padding-right: 0 !important;
+}
+</style>
+
+</td>
+</tr>
+
+<tr>
+<td colspan="2"><img src="images/spacer.gif" height="5" width="1" style="display: block;" alt=" "></td>
+</tr>
+</tbody></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tbody><tr valign="top">
+<td height="1" width="100" id="layoutVerticalTabsContainer" style="min-width: 100px; width: 100px;">
+<div id="layoutVerticalTabs" style="">
+
+
+
+
+
+
+
+
+
+<script language="Javascript">
+function openNode(url)
+{
+var lastSelection = getLastSelectedValue("portalAssignmentListForm");
+if (lastSelection != "")
+{
+url += "&oid=" + lastSelection;
+}
+url = rewriteUrl(url);
+window.name = "parentWindow";
+window.open(url, window.name);
+}
+</script>
+
+
+
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0" height="100%">
+
+
+
+<tbody><tr height="1">
+<td class="verticalTab pointer  verticalTabTopBorder  " onmouseover="this.className = 'verticalTabHighlight verticalTab pointer  verticalTabTopBorder '" onmouseout="this.className = 'verticalTab pointer  verticalTabTopBorder'">
+
+
+<div class="verticalTabLabel">
+<a href="portalClassDetail.do?navkey=academics.classes.list.detail" title="Details for a class" class="verticalTabText">Details</a>
+
+
+</div>
+
+</td>
+</tr>
+
+
+
+<tr height="1">
+<td class="verticalTabSelected verticalTabShadowDown ">
+
+
+<div class="verticalTabLabel verticalTabBar c2Border">
+<a href="portalAssignmentList.do?navkey=academics.classes.list.gcd" title="List of assignments" class="verticalTabTextSelected verticalTabLink">Assignments</a>
+
+
+
+<table border="0" width="100%">
+<tbody><tr>
+<td nowrap="">
+
+<a href="javascript:openNode('portalAssignmentDetail.do?navkey=academics.classes.list.gcd.detail');" title="Details for an assignment" class="nestedNodeText verticalTabLink">
+
+
+<img src="images/spacer.gif" height="1" width="5" style="display: block;" alt=" ">
+
+Details
+</a>
+</td>
+</tr>
+</tbody></table>
+
+
+
+</div>
+
+</td>
+</tr>
+
+
+
+<tr height="1">
+<td class="verticalTab pointer   " onmouseover="this.className = 'verticalTabHighlight verticalTab pointer  '" onmouseout="this.className = 'verticalTab pointer '">
+
+
+<div class="verticalTabLabel">
+<a href="contextList.do?navkey=academics.classes.list.pat" title="List of class attendance records" class="verticalTabText">Attendance</a>
+
+
+</div>
+
+</td>
+</tr>
+
+
+
+<tr height="*">
+<td id="fillerRow" width="1" class="borderRight"></td>
+</tr>
+</tbody></table>
+
+</div>
+</td>
+<td rowspan="2" width="*" class="contentContainer">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+#interactiveAnalyticsMenu:hover {
+background: #469a8f;
+cursor: pointer;
+}
+.interactiveAnalyticsGroup {
+background: #eeeeee;
+border: 1px solid grey;
+display: inline-block;
+height: 21px;
+margin-left: 5px;
+margin-right: 5px;
+padding: 0;
+width: 49px;
+}
+.interactiveAnalyticsGroup.laHover {
+background-color: #bbbbbb !important;
+}
+.interactiveAnalyticsGroup:hover {
+background-color: #bbbbbb !important;
+}
+.interactiveAnalyticsToggle {
+display: inline-block;
+float: right;
+width: 22px;
+}
+.interactiveAnalyticsToggle .minitoggle {
+background: #eeeeee;
+border: 1px solid grey;
+border-radius: 5px;
+height: 16px;
+width: 15px;
+margin: 1px 0 0 0;
+padding: 0;
+display: inline-block;
+}
+.interactiveAnalyticsToggle .minitoggle.laBackground {
+background: #eeeeee;
+}
+.interactiveAnalyticsToggle .minitoggle.active {
+border-color: #469a8f;
+box-shadow: 0 0 2px #469a8f;
+}
+.interactiveAnalyticsToggle .minitoggle.active.laBackground {
+border-color: #469a8f;
+box-shadow: 0 0 2px #469a8f;
+}
+.interactiveAnalyticsToggle .minitoggle-analytics {
+background: #eeeeee;
+border: 1px solid grey;
+border-radius: 5px;
+height: 16px;
+width: 15px;
+margin: 1px 0 0 0;
+padding: 0;
+display: inline-block;
+transition: background 0.2s;
+}
+.interactiveAnalyticsToggle .minitoggle-analytics.laBackground {
+background: #eeeeee;
+}
+.interactiveAnalyticsToggle .minitoggle-analytics.active {
+border-color: #469a8f;
+box-shadow: 0 0 2px #469a8f;
+}
+.interactiveAnalyticsToggle .minitoggle-analytics.active.laBackground {
+border-color: #469a8f;
+box-shadow: 0 0 2px #469a8f;
+}
+.interactiveAnalyticsToggle .minitoggle-analytics:hover,
+.interactiveAnalyticsToggle .minitoggle-analytics.filterHover {
+background-color: #eeeeee;
+cursor: pointer;
+}
+.minitoggle-analytics.laHover {
+background-color: #bbbbbb !important;
+cursor: pointer;
+}
+</style>
+
+<table border="0" cellspacing="0" cellpadding="0" class="optionsBar">
+<tbody><tr class="" height="22">
+
+<td width="1%" style="display: none;">
+
+<div id="maximizeMenuButton" class="menu pointer menuBarSegment c1Background" onclick="showMaximizeMenus(event)">
+<img src="images/menu-icon-white.png" style="height: 15px" alt="menu icon white">
+</div>
+
+</td>
+
+
+
+
+<td width="1%">
+<div id="options" tabindex="0" class="menu pointer menuBarSegment c1Background">Options<img src="images/white_down_arrow.png" class="whiteDownArrow" alt="white down arrow"></div><div id="optionsPane" class="menuPane c2Border-left"><table width="91" id="optionsColumn0Table" border="0" cellspacing="0" cellpadding="0" class="menuColumn"><tbody><tr data-name="option.showSelected.name" id="options_Option0" data-id="null" tabindex="0" class="menuPlainBackground pointer"><td nowrap="" class="menuOption" width="1" align="left"><img src="images/spacer.gif" width="4" alt=" "></td><td nowrap="" class="menuOption" width="*" align="left">Show Selected</td><td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td></tr>
+<tr data-name="option.omitSelected.name" id="options_Option1" data-id="null" tabindex="0" class="menuPlainBackground pointer"><td nowrap="" class="menuOption" width="1" align="left"><img src="images/spacer.gif" width="4" alt=" "></td><td nowrap="" class="menuOption" width="*" align="left">Omit Selected</td><td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td></tr>
+</tbody></table></div><script language="Javascript">var options = new Menu('options', null, 'menuItemHighlight pointer', 'menuPlainBackground pointer',false);
+options.addOption('options_Option0', 'showSelected();');
+options.addOption('options_Option1', 'omitSelected();');
+</script>
+</td>
+
+
+
+<td width="1%">
+
+<div id="reportsMenu" tabindex="0" class="menu pointer menuBarSegment c1Background">Reports<img src="images/white_down_arrow.png" class="whiteDownArrow" alt="white down arrow"></div><div id="reportsMenuPane" class="menuPane c2Border-left"><table width="105" id="reportsMenuColumn0Table" border="0" cellspacing="0" cellpadding="0" class="menuColumn"><tbody><tr data-name="menu.tools.reports.option.queue" id="reportsMenu_Option0" data-id="null" tabindex="0" class="menuPlainBackground pointer"><td nowrap="" class="menuOption" width="1" align="left"><img src="images/spacer.gif" width="4" alt=" "></td><td nowrap="" class="menuOption" width="*" align="left">My Job Queue...</td><td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td></tr>
+</tbody></table></div><script language="Javascript">var reportsMenu = new Menu('reportsMenu', null, 'menuItemHighlight pointer', 'menuPlainBackground pointer',false);
+reportsMenu.addOption('reportsMenu_Option0', 'doNamedPopup(\'personalToolQueue.do\', 450, 350, \'reportQueue\', \'\');');
+</script>
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td width="1%">
+<div id="helpMenu" class="menu pointer menuBarSegment c1Background" tabindex="0">
+Help
+<img src="images/white_down_arrow.png" class="whiteDownArrow" alt="white down arrow">
+</div>
+<div id="helpMenuPane" class="menuPane c2border-left">
+<table border="0" cellspacing="0" cellpadding="0">
+<tbody><tr id="helpOnline" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*">Help for this Page</td>
+<td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td>
+</tr>
+<tr id="helpCenter" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*">Help Center</td>
+<td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td>
+</tr>
+<tr id="helpReleaseNotes" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*">Release Notes</td>
+<td nowrap="" class="menuOption" width="1" align="right"><img src="images/sub-menu-arrow.gif" alt=" ">
+<div id="helpReleaseNotesPane" class="menuPane c2border-left">
+<table border="0" cellspacing="0" cellpadding="0">
+
+<tbody><tr id="helpReleaseNotes1" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*" align="left">Aspen Release Notes</td>
+<td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td>
+</tr>
+
+<tr id="helpReleaseNotes2" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*" align="left">Release Highlight Videos</td>
+<td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td>
+</tr>
+
+</tbody></table>
+</div>
+
+</td>
+</tr>
+<tr id="helpUserGuides" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*">User Guides</td>
+<td nowrap="" class="menuOption" width="1" align="right"><img src="images/sub-menu-arrow.gif" alt=" ">
+<div id="helpUserGuidesPane" class="menuPane c2border-left">
+<table border="0" cellspacing="0" cellpadding="0">
+
+<tbody><tr id="helpUserGuides0" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*" align="left">Getting Started</td>
+<td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td>
+</tr>
+
+</tbody></table>
+</div>
+
+</td>
+</tr>
+
+<tr class="menuPlainBackground pointer">
+<td nowrap="" class="menuSeparator" colspan="3" style="height: 2px;"><img src="images/spacer.gif" height="1" width="1" style="display: none;" alt=" "></td>
+</tr>
+<tr id="helpAbout" tabindex="0" class="menuPlainBackground pointer">
+<td nowrap="" class="menuOption" width="1"><img src="images/spacer.gif" height="1" width="4" style="display: block;" alt=" "></td>
+<td nowrap="" class="menuOption" width="*">About Aspen</td>
+<td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td>
+</tr>
+</tbody></table>
+</div>
+
+<script language="Javascript">
+var helpMenu = new Menu('helpMenu', null, 'menuItemHighlight pointer', 'menuPlainBackground pointer');
+var helpUrl    = "#Family_and_Student_Portals/Viewing_Your_Student_s_Academic_Information.htm";
+var helpUrlEsc = "null";
+helpUrl = (helpUrl != "null") ? helpUrl : (helpUrlEsc != "null") ? helpUrlEsc : "";
+if (false && (!isSafari() || false))
+{
+var helpFullUrl = "help/aspen_CSH.htm&anchor="+helpUrl.replace("#", "");
+var helpCenterUrl = "" + "help/Content/Help_Center/Aspen_Main.htm";
+}
+else
+{
+var helpFullUrl = "help/aspen_CSH.htm" + helpUrl;
+var helpCenterUrl = "help/Content/Help_Center/Aspen_Main.htm";
+}
+helpFullUrl = rewriteUrl(helpFullUrl);
+helpMenu.addOption('helpOnline', 'window.open("'+helpFullUrl+'", "_blank");');
+helpCenterUrl = rewriteUrl(helpCenterUrl);
+helpMenu.addOption('helpCenter', 'window.open("'+helpCenterUrl+'", "_blank");');
+if(false)
+{
+helpMenu.addOption('helpReportProblem', 'doNamedPopup("ticketSubmit.do", 700, 400, "ticketSubmitWindow", "");');
+}
+helpMenu.addOption('helpReleaseNotes', 'doNamedPopup("about.do", 400, 170, "aboutWindow", "");');
+helpMenu.addOption('helpUserGuides', 'doNamedPopup("about.do", 400, 170, "aboutWindow", "");');
+helpMenu.addOption('helpAbout', 'doNamedPopup("about.do", 400, 200, "aboutWindow", "");');
+var helpReleaseNotesMenu = new Menu('helpReleaseNotes', helpMenu, 'menuItemHighlight pointer', 'menuPlainBackground pointer');
+
+helpReleaseNotesMenu.addOption('helpReleaseNotes1', 'window.open(rewriteUrl("latestReleaseNotes/ReleaseNotes.pdf"), "_blank");');
+
+helpReleaseNotesMenu.addOption('helpReleaseNotes2', 'window.open(rewriteUrl("https://www.follettcommunity.com/s/topic/0TO2J000000k9bwWAA/current-release"), "_blank");');
+
+var helpUserGuidesMenu = new Menu('helpUserGuides', helpMenu, 'menuItemHighlight pointer', 'menuPlainBackground pointer');
+
+helpUserGuidesMenu.addOption('helpUserGuides0', 'window.open(rewriteUrl("guides/Getting_Started.pdf"), "_blank");');
+
+</script>
+</td>
+
+
+<td width="*" align="right">
+
+<div class="c1Background menuBarSegmentRight" style="float: left;">
+
+
+
+
+
+<link rel="stylesheet" type="text/css" href="css/modules/findMenuBarWidget.css">
+
+
+
+
+
+<script>
+
+function doFindMenuBarWidgetSearch() {
+    doSearch($('#findMenuBarWidget-textInput').val());
+}
+
+function init() {
+    
+    //Handle enter in text box
+    $('#findMenuBarWidget-textInput').on("keydown", function (e) {
+        if (e.keyCode == 13) {
+            doFindMenuBarWidgetSearch();
+            e.stopPropagation();
+            e.preventDefault();
+            return false;
+        }
+    }); 
+    //Handle click on search button
+    $('#findMenuBarWidget-searchButton').on("click", function() {
+        doFindMenuBarWidgetSearch();
+    });
+}
+
+function checkKeyPressSearch(event)
+{
+    if (event.keyCode == 13)
+    {
+        doSubmit(930, document.forms['portalAssignmentListForm']);
+    }
+}
+
+//initialize at document Ready
+$(document).ready(function() {
+    init();
+});
+
+/*
+ * Prompts the user for a search value and then executes a "jump to search".
+ */
+function doSearch(externalSearchValue) {
+     var searchValue;
+     if (typeof(externalSearchValue) !== 'undefined') {
+         searchValue = externalSearchValue;
+     } else {
+         searchValue = prompt('Enter the search value.', '');
+     }
+     if (searchValue != null) {
+         var form = document.forms['portalAssignmentListForm'];
+         form.elements['jumpToSearch'].value = searchValue;
+         doSubmit(2020, form);
+     }
+}
+</script>
+
+<div class="findMenuBarWidget" onkeydown="checkKeyPressSearch(event)"><label for="findMenuBarWidget-textInput" class="screenReaderHiddenLabel">Search on DateDue Text box</label><input id="findMenuBarWidget-textInput" class="findMenuBarWidget-textInput" name="menuBarFindInputBox" type="text" placeholder="Search on DateDue" value=""><span><button type="button" id="findMenuBarWidget-searchButton" class="findMenuBarWidget-searchButton"></button></span></div>
+
+
+
+
+
+
+<script src="js/jquery-ui-1.12.1.min.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/jquery-minitoggle.js"></script>
+<link type="text/css" href="css/jquery-minitoggle.css" rel="Stylesheet">
+<script language="JavaScript">
+var FILTER_ADVANCED_NODE_ID = 'academics.classes.list.gcd';
+var FILTER_ADVANCED_TOGGLE = 'true' == 'false';
+var FILTER_ADVANCED_TITLE_ON = 'Click to turn off Advanced Filter mode';
+var FILTER_ADVANCED_TITLE_OFF = 'Click to turn on Advanced Filter mode';
+</script>
+<script src="js/filterAdvanced.js"></script>
+<script src="js/filterAdvancedPopup.js"></script>
+<div class="filterGroup">
+<div id="filterMenu" tabindex="0" class="menu pointer filterAdvancedMenu"><img src="images/filter.gif" title="Filter menu" border="0" alt="Filter menu"></div><div id="filterMenuPane" class="menuPane c2Border-left"><table id="filterMenuTable" border="0" cellspacing="0" cellpadding="0"><tbody><tr data-name="filter.allRecords" id="filterMenu_Option0" data-id="###all" tabindex="0" class="menuPlainBackground pointer"><td nowrap="" class="menuOption" width="1" align="left"><img src="images/menu-check.gif" alt=" "></td><td nowrap="" class="menuOption" width="*" align="left">All Records</td><td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td></tr>
+</tbody></table></div><script language="Javascript">var filterMenu = new Menu('filterMenu', null, 'menuItemHighlight pointer', 'menuPlainBackground pointer',true);
+filterMenu.addOption('filterMenu_Option0', 'doValueSubmit(2060, \'filterDefinitionId\', \'###all\');');
+</script>
+<div class="toggle" title="Click to turn on Advanced Filter mode" tabindex="0"><div class="minitoggle"><div class="toggle-handle"></div></div></div>
+</div>
+<!--
+--><!--
+--><!--
+--><div id="fieldSetMenu" tabindex="0" class="menu pointer "><img src="images/field-set.gif" title="Field set menu" border="0" alt="Field set menu"></div><div id="fieldSetMenuPane" class="menuPane c2Border-left"><table id="fieldSetMenuTable" border="0" cellspacing="0" cellpadding="0"><tbody><tr data-name="Default Fields" id="fieldSetMenu_Option0" data-id="null" tabindex="0" class="menuPlainBackground pointer"><td nowrap="" class="menuOption" width="1" align="left"><img src="images/menu-check.gif" alt=" "></td><td nowrap="" class="menuOption" width="*" align="left">Default Fields</td><td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td></tr>
+</tbody></table></div><script language="Javascript">var fieldSetMenu = new Menu('fieldSetMenu', null, 'menuItemHighlight pointer', 'menuPlainBackground pointer',true);
+fieldSetMenu.addOption('fieldSetMenu_Option0', 'doValueSubmit(1090, \'fieldSetOid\', \'fsnX2ClsGcd   \');');
+</script><!--
+--><!--
+--><!--
+--><!--
+--><div id="sortMenu" tabindex="0" class="menu pointer "><img src="images/sort.gif" title="Sort order menu" border="0" alt="Sort order menu"></div><div id="sortMenuPane" class="menuPane c2Border-left"><table id="sortMenuTable" border="0" cellspacing="0" cellpadding="0"><tbody><tr data-name="Date due" id="sortMenu_Option0" data-id="null" tabindex="0" class="menuPlainBackground pointer"><td nowrap="" class="menuOption" width="1" align="left"><img src="images/menu-check.gif" alt=" "></td><td nowrap="" class="menuOption" width="*" align="left">Date due</td><td nowrap="" class="menuOption" width="1" align="right">&nbsp;</td></tr>
+</tbody></table></div><script language="Javascript">var sortMenu = new Menu('sortMenu', null, 'menuItemHighlight pointer', 'menuPlainBackground pointer',true);
+sortMenu.addOption('sortMenu_Option0', 'doValueSubmit(2210, \'sortDefinitionId\', \'default\');');
+</script><!--
+-->
+
+
+
+
+
+
+</div>
+
+
+&nbsp;
+
+</td>
+
+<td width="1" onmouseout="this.className = '';" onmouseover="this.className = this.className = 'controlHoverBackground';" class="">
+
+
+
+</td>
+<td width="1">
+<img src="images/spacer.gif" height="1" width="7" style="display: block;" alt=" ">
+</td>
+
+<td width="1">
+
+
+
+
+
+
+
+
+
+
+</td>
+<td width="1" onmouseover="this.className = this.className = 'controlHoverBackground';" onmouseout="this.className = '';" style="padding-right: 3px">
+<a href="javascript:toggleMaximize('Maximize', 'Minimize')"><img id="maximizeImg" src="images/max-window.gif" border="0" title="Maximize" alt="Maximize"></a>
+</td>
+</tr>
+</tbody></table>
+
+
+
+
+
+
+
+
+
+
+
+
+<center>
+<table border="0" cellpadding="0" cellspacing="0">
+<tbody><tr>
+<td>
+<div class="detailContainer">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tbody><tr>
+<td class="detailPropertyGutter headerLabelBackground"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+<td class="detailValueGutter"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+</tr>
+<tr height="25">
+<td width="125" class="detailProperty headerLabelBackground" nowrap="">
+Category
+</td>
+<td class="detailValue">
+<label for="categoryOid" class="screenReaderHiddenLabel">Category</label>
+<select name="categoryOid" onchange="doSubmit(2210, this.form);return false;" id="categoryOid" style="width: 200px;"><option value="" selected="selected">All</option>
+<option value="GCT00000U8rLoc">Coursework</option>
+<option value="GCT00000U8rLqC">End of Course Exam</option></select>
+</td>
+</tr>
+<tr height="25">
+<td class="detailProperty headerLabelBackground" nowrap="">
+Grade Term
+</td>
+<td class="detailValue">
+<label for="gradeTermOid" class="screenReaderHiddenLabel">Grade Term</label>
+<select name="gradeTermOid" onchange="doSubmit(2210, this.form);return false;" id="gradeTermOid"><option value="">All</option>
+<option value="GTM0000002cVDQ" selected="selected">Cumulative Grade</option></select>
+</td>
+</tr>
+<tr>
+<td class="detailPropertyGutter headerLabelBackground"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+<td class="detailValueGutter"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></td>
+</tr>
+</tbody></table>
+</div>
+</td>
+</tr>
+</tbody></table>
+</center>
+<hr class="c3Background">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<input type="hidden" name="interactiveAnalyticsSelectedValues" value="" id="interactiveAnalyticsSelectedValues">
+<input type="hidden" name="interactiveAnalyticsData" value="" id="interactiveAnalyticsData">
+<input type="hidden" name="interactiveAnalyticsTitles" value="{}" id="interactiveAnalyticsTitles">
+<input type="hidden" name="interactiveAnalyticsChartTypes" value="{}" id="interactiveAnalyticsChartTypes">
+
+<script>window.ASPEN_CHART_COLOR_SCHEME = 'standard';</script>
+<script src="js/echarts/echarts-6.0.0/echarts.min.js?version=2026.2.6.228" type="text/javascript"></script>
+<script src="js/echarts/interactive-analytics-charts.js?version=2026.2.6.228" type="text/javascript"></script>
+<style>
+#chart-container {
+max-width: calc(100vw - 160px);
+overflow: hidden;
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+gap: 20px;
+flex-wrap: wrap;
+justify-content: center;
+margin-bottom: 5px;
+}
+.chart {
+width: 100%;
+min-width: 0;
+height: 200px;
+display: block;
+}
+.chart canvas { cursor: pointer !important; }
+#legend-container {
+width: 550px;
+margin-top: 0;
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+}
+.chart-wrapper {
+flex: 1 1 350px;
+min-width: 0;
+max-width: 550px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+box-sizing: border-box;
+}
+.chart-actions {
+display: flex;
+justify-content: center;
+gap: 10px;
+width: auto;
+margin-top: 10px;
+}
+.chart-title {
+text-align: center;
+font-size: 14px;
+font-weight: bold;
+margin-bottom: 4px;
+}
+</style>
+
+
+
+
+
+
+
+
+<script>
+var interactiveAnalyticsTitles = {};
+try {
+interactiveAnalyticsTitles = JSON.parse(document.getElementById('interactiveAnalyticsTitles').value || '{}');
+} catch (e) {}
+var interactiveAnalyticsChartTypes = { chart1: 'PIE', chart2: 'PIE', chart3: 'PIE' };
+try {
+var typesEl = document.getElementById('interactiveAnalyticsChartTypes');
+if (typesEl && typesEl.value) {
+var parsedTypes = JSON.parse(typesEl.value);
+['chart1', 'chart2', 'chart3'].forEach(function(k) {
+if (parsedTypes[k]) { interactiveAnalyticsChartTypes[k] = parsedTypes[k].toUpperCase(); }
+});
+}
+} catch (e) {}
+document.addEventListener('DOMContentLoaded', function() {
+if (interactiveAnalyticsTitles.chart1 && document.getElementById('chart1-title')) {
+document.getElementById('chart1-title').textContent = interactiveAnalyticsTitles.chart1;
+}
+if (interactiveAnalyticsTitles.chart2 && document.getElementById('chart2-title')) {
+document.getElementById('chart2-title').textContent = interactiveAnalyticsTitles.chart2;
+}
+if (interactiveAnalyticsTitles.chart3 && document.getElementById('chart3-title')) {
+document.getElementById('chart3-title').textContent = interactiveAnalyticsTitles.chart3;
+}
+});
+</script>
+<script>
+var MSG_SERIES_NAME   = 'Interactive Analytics Filter';
+var MSG_TOOLTIP_TOTAL = 'Total';
+var MSG_TOOLTIP_MORE  = 'more…';
+const selectedValues = JSON.parse(document.getElementById('interactiveAnalyticsSelectedValues').value || '{}');
+let rawDataString = ``;
+let pieData = [], pieData2 = [], pieData3 = [];
+try {
+const parsed = rawDataString ? JSON.parse(rawDataString) : [];
+if (Array.isArray(parsed)) {
+pieData = parsed;
+} else if (parsed && typeof parsed === 'object') {
+pieData  = parsed.chart1 || [];
+pieData2 = parsed.chart2 || [];
+pieData3 = parsed.chart3 || [];
+}
+} catch (e) {}
+let chart1 = document.getElementById('chart1') ? echarts.init(document.getElementById('chart1')) : null;
+let chart2 = document.getElementById('chart2') ? echarts.init(document.getElementById('chart2')) : null;
+let chart3 = document.getElementById('chart3') ? echarts.init(document.getElementById('chart3')) : null;
+function isSeriesData(data) {
+return data && !Array.isArray(data) && data.xAxis && data.series;
+}
+function isScatterData(data) {
+return data && !Array.isArray(data) && Array.isArray(data.scatter);
+}
+function isBubbleData(data) {
+return data && !Array.isArray(data) && Array.isArray(data.bubble);
+}
+function mapChartData(rawData) {
+return rawData.map(function(item) {
+return { value: item.value, name: item.name, code: item.code };
+});
+}
+function mapXAxisData(rawData) {
+return rawData.xAxis.map(function(item) {
+return { value: null, name: item.name, code: item.code };
+});
+}
+function mapScatterData(rawData) {
+return rawData.scatter.map(function(p) {
+var code = p.xCode + '_' + p.yCode;
+return { code: code, name: code, x: p.x, y: p.y };
+});
+}
+function mapBubbleData(rawData) {
+return rawData.bubble.map(function(p) {
+var code = p.xCode + '_' + p.yCode;
+return { code: code, name: code, x: p.x, y: p.y, count: p.count };
+});
+}
+function buildChartData(rawData) {
+if (isSeriesData(rawData))  return mapXAxisData(rawData);
+if (isScatterData(rawData)) return mapScatterData(rawData);
+if (isBubbleData(rawData))  return mapBubbleData(rawData);
+return mapChartData(rawData);
+}
+const chart1Data = buildChartData(pieData);
+const chart2Data = buildChartData(pieData2);
+const chart3Data = buildChartData(pieData3);
+const selected  = chart1Data.reduce(function(acc, item) { acc[item.code] = !selectedValues.chart1 || selectedValues.chart1.length === 0 || selectedValues.chart1.includes(item.code); return acc; }, {});
+const selected2 = chart2Data.reduce(function(acc, item) { acc[item.code] = !selectedValues.chart2 || selectedValues.chart2.length === 0 || selectedValues.chart2.includes(item.code); return acc; }, {});
+const selected3 = chart3Data.reduce(function(acc, item) { acc[item.code] = !selectedValues.chart3 || selectedValues.chart3.length === 0 || selectedValues.chart3.includes(item.code); return acc; }, {});
+function applyChartCursor(option, cursor) {
+if (!option || !option.series) { return; }
+var seriesArr = Array.isArray(option.series) ? option.series : [option.series];
+seriesArr.forEach(function(s) { s.cursor = cursor; });
+}
+//
+function renderPie(chart, dataArray, selectedMap, seriesName, palette) {
+if (!chart) return;
+var allDeselected = Object.values(selectedMap).every(function(v) { return !v; });
+var allSelected   = Object.values(selectedMap).every(function(v) { return v; });
+var pieData = dataArray.map(function(item) {
+var pi = AspenCharts.buildPieItem(item.name, item.value);
+pi.code = item.code;
+pi.itemStyle = { opacity: allDeselected || selectedMap[item.code] ? 1 : 0.3 };
+pi.label.fontWeight = !allSelected && !allDeselected && selectedMap[item.code] ? 'bold' : 'normal';
+pi.label.formatter = function(params) {
+var displayName = params.data.name.length > 11
+? params.data.name.slice(0, 11) + '\u2026'
+: params.data.name;
+if (!selectedMap[params.data.code] && !allDeselected) {
+return displayName.split('').join('\u0336');
+}
+return displayName;
+};
+return pi;
+});
+var pieOpt = AspenCharts.pieOption(pieData, palette || AspenCharts.resolvePalette(), seriesName);
+applyChartCursor(pieOpt, 'pointer');
+chart.setOption(AspenCharts.applyHighContrastDecorations(pieOpt, chart.getDom()));
+}
+//
+function renderBar(chart, dataArray, selectedMap, palette, curved) {
+if (!chart) return;
+var allDeselected     = Object.values(selectedMap).every(function(v) { return !v; });
+var allSelected       = Object.values(selectedMap).every(function(v) { return v; });
+var names             = dataArray.map(function(item) { return item.name; });
+var pal               = palette || AspenCharts.resolvePalette();
+var deselectedOpacity = 0.15;
+var barData = dataArray.map(function(item, i) {
+var grad = AspenCharts.barGradient(pal[i % pal.length]);
+var itemStyle = {
+opacity: allDeselected || selectedMap[item.code] ? 1 : deselectedOpacity,
+color: grad.color
+};
+if (curved) {
+itemStyle.borderRadius = [20, 20, 0, 0];
+}
+return {
+value: item.value,
+itemStyle: itemStyle,
+emphasis: { itemStyle: { color: grad.emphasis } }
+};
+});
+var option = AspenCharts.barOption(names, barData);
+if (curved && option.series && option.series[0]) {
+option.series[0].showBackground = false;
+}
+option.stateAnimation = { duration: 400, easing: 'cubicOut' };
+option.xAxis.axisLabel.rich = { bold: { fontWeight: 'bold', color: '#333', fontSize: 10 } };
+option.xAxis.axisLabel.formatter = function(value) {
+var truncated = value.length > 11 ? value.slice(0, 11) + '\u2026' : value;
+var item = dataArray.filter(function(d) { return d.name === value; })[0];
+var isSelected = item && !allSelected && !allDeselected && selectedMap[item.code];
+return isSelected ? '{bold|' + truncated + '}' : truncated;
+};
+option.xAxis.z = 10;
+applyChartCursor(option, 'pointer');
+chart.setOption(AspenCharts.applyHighContrastDecorations(option, chart.getDom()));
+}
+//
+function renderLine(chart, dataArray, selectedMap, seriesName, palette) {
+renderLineLikeChart(chart, dataArray, selectedMap, seriesName, palette, AspenCharts.lineOption);
+}
+//
+function renderArea(chart, dataArray, selectedMap, seriesName, palette) {
+renderLineLikeChart(chart, dataArray, selectedMap, seriesName, palette, AspenCharts.areaOption);
+}
+function renderLineLikeChart(chart, dataArray, selectedMap, seriesName, palette, optionBuilder) {
+if (!chart) return;
+var allDeselected = Object.values(selectedMap).every(function(v) { return !v; });
+var allSelected   = Object.values(selectedMap).every(function(v) { return v; });
+var names = dataArray.map(function(item) { return item.name; });
+var color = (palette || AspenCharts.resolvePalette())[0];
+var lineData = dataArray.map(function(item) {
+return {
+value: item.value,
+itemStyle: { color: color, opacity: allDeselected || selectedMap[item.code] ? 1 : 0.15 }
+};
+});
+var option = optionBuilder(names, lineData, color);
+option.series[0].name = seriesName;
+option.tooltip.appendToBody = true;
+option.tooltip.extraCssText = 'z-index: 9999;';
+option.tooltip.position = function(point, params, dom, rect, size) {
+var x = Math.max(0, Math.min(point[0] - size.contentSize[0] / 2, size.viewSize[0] - size.contentSize[0]));
+return [x, point[1] + 15];
+};
+option.xAxis.axisLabel.rich = { bold: { fontWeight: 'bold', color: '#333', fontSize: 10 } };
+option.xAxis.axisLabel.formatter = function(value) {
+var truncated = value.length > 11 ? value.slice(0, 11) + '\u2026' : value;
+var item = dataArray.filter(function(d) { return d.name === value; })[0];
+var isSelected = item && !allSelected && !allDeselected && selectedMap[item.code];
+return isSelected ? '{bold|' + truncated + '}' : truncated;
+};
+applyChartCursor(option, 'pointer');
+chart.setOption(AspenCharts.applyHighContrastDecorations(option, chart.getDom()));
+}
+function renderLineMultiSeries(chart, rawData, xAxisData, selectedMap, palette, stack, area) {
+if (!chart) return;
+var option = AspenCharts.multiSeriesLineOption({
+seriesData: rawData.series,
+categories: xAxisData,
+palette: palette,
+stacked: stack,
+area: area,
+selectedMap: selectedMap,
+seriesCursor: 'pointer',
+triggerXAxisEvent: true,
+tooltipPosition: function(point, params, dom, rect, size) {
+var x = Math.max(0, Math.min(point[0] - size.contentSize[0] / 2, size.viewSize[0] - size.contentSize[0]));
+return [x, point[1] + 15];
+},
+tooltipAppendToBody: true,
+tooltipExtraCssText: 'z-index: 9999;',
+legendAnchor: 'bottom',
+msgTotal: MSG_TOOLTIP_TOTAL,
+msgMore: MSG_TOOLTIP_MORE
+});
+chart.setOption(AspenCharts.applyHighContrastDecorations(option, chart.getDom()));
+}
+//
+//
+function renderBarMultiSeries(chart, rawData, xAxisData, selectedMap, palette, stacked, curved) {
+if (!chart) return;
+var chromeOpts = { defaultContainerHeight: 200, chromeHeight: 70 };
+var cfg = {
+seriesData: rawData.series,
+categories: xAxisData,
+palette: palette,
+stacked: stacked,
+curved: curved,
+selectedMap: selectedMap,
+seriesCursor: 'pointer',
+triggerXAxisEvent: true,
+tooltipAppendToBody: true,
+tooltipExtraCssText: 'z-index: 9999;',
+legendAnchor: 'bottom',
+msgTotal: MSG_TOOLTIP_TOTAL,
+msgMore: MSG_TOOLTIP_MORE
+};
+if (curved) {
+cfg.topSeriesByCol = AspenCharts.computeTopSeriesByCol(
+rawData.series, xAxisData.length, null, chart.getDom(), chromeOpts);
+}
+chart.setOption(AspenCharts.applyHighContrastDecorations(AspenCharts.multiSeriesBarOption(cfg), chart.getDom()));
+if (curved) {
+chart.off('legendselectchanged');
+chart.on('legendselectchanged', function(params) {
+var newTop = AspenCharts.computeTopSeriesByCol(
+rawData.series, xAxisData.length, params.selected, chart.getDom(), chromeOpts);
+cfg.topSeriesByCol = newTop;
+chart.setOption({ series: AspenCharts.buildMultiSeriesBarSeries(cfg, newTop) });
+});
+}
+}
+//
+function renderScatter(chart, dataArray, selectedMap, palette, labels, axisCategories) {
+if (!chart) return;
+var allDeselected = Object.values(selectedMap).every(function(v) { return !v; });
+var color = (palette || AspenCharts.resolvePalette())[0];
+var points = dataArray.map(function(item) {
+var opacity = allDeselected || selectedMap[item.code] ? 1 : 0.15;
+return {
+value: [item.x, item.y],
+itemStyle: { color: color, opacity: opacity }
+};
+});
+var option = AspenCharts.scatterOption(points, color, labels, axisCategories);
+applyChartCursor(option, 'pointer');
+chart.setOption(AspenCharts.applyHighContrastDecorations(option, chart.getDom()));
+}
+//
+function renderBubble(chart, dataArray, selectedMap, palette, labels, axisCategories) {
+if (!chart) return;
+var allDeselected = Object.values(selectedMap).every(function(v) { return !v; });
+var color = (palette || AspenCharts.resolvePalette())[0];
+var points = dataArray.map(function(item) {
+var opacity = allDeselected || selectedMap[item.code] ? 1 : 0.15;
+return {
+value: [item.x, item.y, item.count],
+itemStyle: { color: color, opacity: opacity }
+};
+});
+var option = AspenCharts.bubbleOption(points, color, labels, axisCategories);
+applyChartCursor(option, 'pointer');
+chart.setOption(AspenCharts.applyHighContrastDecorations(option, chart.getDom()));
+}
+const charts = {};
+var chartIndex = 0;
+if (chart1 && chart1Data.length) { charts['chart1'] = { chart: chart1, data: chart1Data, rawData: pieData,  selected: selected,  type: interactiveAnalyticsChartTypes.chart1, seriesName: MSG_SERIES_NAME,       palette: AspenCharts.rotatePalette(AspenCharts.resolvePalette(), chartIndex) }; chartIndex++; }
+if (chart2 && chart2Data.length) { charts['chart2'] = { chart: chart2, data: chart2Data, rawData: pieData2, selected: selected2, type: interactiveAnalyticsChartTypes.chart2, seriesName: MSG_SERIES_NAME + ' 2', palette: AspenCharts.rotatePalette(AspenCharts.resolvePalette(), chartIndex) }; chartIndex++; }
+if (chart3 && chart3Data.length) { charts['chart3'] = { chart: chart3, data: chart3Data, rawData: pieData3, selected: selected3, type: interactiveAnalyticsChartTypes.chart3, seriesName: MSG_SERIES_NAME + ' 3', palette: AspenCharts.rotatePalette(AspenCharts.resolvePalette(), chartIndex) }; chartIndex++; }
+function axisLabelValues(c) {
+if (isSeriesData(c.rawData)) {
+return c.data.map(function(_, idx) {
+return c.rawData.series.reduce(function(sum, s) {
+var v = s.data && s.data[idx];
+return sum + (v == null ? 0 : v);
+}, 0);
+});
+}
+return c.data.map(function(d) { return d.value; });
+}
+function renderChart(c) {
+if (c.type === 'BAR') {
+renderBar(c.chart, c.data, c.selected, c.palette);
+} else if (c.type === 'LINE') {
+if (isSeriesData(c.rawData)) {
+renderLineMultiSeries(c.chart, c.rawData, c.data, c.selected, c.palette, false, false);
+} else {
+renderLine(c.chart, c.data, c.selected, c.seriesName, c.palette);
+}
+} else if (c.type === 'STACKED_LINE') {
+if (isSeriesData(c.rawData)) {
+renderLineMultiSeries(c.chart, c.rawData, c.data, c.selected, c.palette, true, false);
+} else {
+renderLine(c.chart, c.data, c.selected, c.seriesName, c.palette);
+}
+} else if (c.type === 'STACKED_AREA') {
+if (isSeriesData(c.rawData)) {
+renderLineMultiSeries(c.chart, c.rawData, c.data, c.selected, c.palette, true, true);
+} else {
+renderArea(c.chart, c.data, c.selected, c.seriesName, c.palette);
+}
+} else if (c.type === 'STACKED_BAR' || c.type === 'STACKED_BAR_CURVED' || c.type === 'GROUPED_BAR') {
+var curvedMode = (c.type === 'STACKED_BAR_CURVED');
+if (isSeriesData(c.rawData)) {
+var stackedMode = (c.type === 'STACKED_BAR' || c.type === 'STACKED_BAR_CURVED');
+renderBarMultiSeries(c.chart, c.rawData, c.data, c.selected, c.palette, stackedMode, curvedMode);
+} else {
+renderBar(c.chart, c.data, c.selected, c.palette, curvedMode);
+}
+} else if (c.type === 'SCATTER') {
+renderScatter(c.chart, c.data, c.selected, c.palette,
+{ x: c.rawData && c.rawData.xAxisName, y: c.rawData && c.rawData.yAxisName },
+{ x: c.rawData && c.rawData.xCategories, y: c.rawData && c.rawData.yCategories });
+} else if (c.type === 'BUBBLE') {
+renderBubble(c.chart, c.data, c.selected, c.palette,
+{ x: c.rawData && c.rawData.xAxisName, y: c.rawData && c.rawData.yAxisName },
+{ x: c.rawData && c.rawData.xCategories, y: c.rawData && c.rawData.yCategories });
+} else if (c.type === 'AREA') {
+renderArea(c.chart, c.data, c.selected, c.seriesName, c.palette);
+} else {
+renderPie(c.chart, c.data, c.selected, c.seriesName, c.palette);
+}
+}
+Object.keys(charts).forEach(function(key) { renderChart(charts[key]); });
+function handleChartClick(params, chartId) {
+var c = charts[chartId];
+if (!c) return;
+var selectedMap = c.selected;
+if (params && params.data && params.data.code) {
+var activeCount = Object.values(selectedMap).filter(function(v) { return v; }).length;
+if (activeCount === Object.keys(selectedMap).length) {
+Object.keys(selectedMap).forEach(function(key) { selectedMap[key] = key === params.data.code; });
+} else if (activeCount === 1 && selectedMap[params.data.code]) {
+Object.keys(selectedMap).forEach(function(key) { selectedMap[key] = true; });
+} else {
+selectedMap[params.data.code] = !selectedMap[params.data.code];
+}
+}
+renderChart(c);
+submitInteractiveAnalyticsForm(chartId);
+}
+var zoomMessages = {
+scrollToBeginning: 'Scroll to beginning',
+scrollLeft:        'Scroll left',
+zoomOut:           'Zoom out',
+zoomIn:            'Zoom in',
+scrollRight:       'Scroll right',
+scrollToEnd:       'Scroll to end'
+};
+Object.keys(charts).forEach(function(chartId) {
+var c = charts[chartId];
+if (c.type === 'BAR' || c.type === 'STACKED_BAR' || c.type === 'STACKED_BAR_CURVED' || c.type === 'GROUPED_BAR') {
+var chartDom = c.chart.getDom();
+chartDom.style.position = 'relative';
+var barClickHandled = false;
+c.chart.on('click', function(params) {
+if (params.componentType !== 'series' && params.componentType !== 'xAxis') return;
+barClickHandled = true;
+var item = c.data[params.dataIndex];
+if (item) handleChartClick({ data: { code: item.code } }, chartId);
+});
+chartDom.addEventListener('click', function(e) {
+if (barClickHandled) { barClickHandled = false; return; }
+var domRect = chartDom.getBoundingClientRect();
+var offsetX = e.clientX - domRect.left;
+var offsetY = e.clientY - domRect.top;
+try {
+var gridRect = c.chart.getModel().getComponent('grid', 0).coordinateSystem.getRect();
+if (offsetX < gridRect.x || offsetX > gridRect.x + gridRect.width ||
+offsetY < gridRect.y || offsetY > gridRect.y + gridRect.height) return;
+} catch(err) { return; }
+var point = c.chart.convertFromPixel({ gridIndex: 0 }, [offsetX, offsetY]);
+var catIndex = Math.round(point[0]);
+if (catIndex >= 0 && catIndex < c.data.length) {
+handleChartClick({ data: { code: c.data[catIndex].code } }, chartId);
+}
+});
+if (isSeriesData(c.rawData)) {
+AspenCharts.setupAxisLabelEchartsTrigger(c.chart, c.data.map(function(d) { return d.name; }));
+} else {
+AspenCharts.setupAxisLabelTooltip(c.chart, chartDom, c.data.map(function(d) { return d.name; }), axisLabelValues(c), c.palette);
+}
+AspenCharts.setupZoomControls(c.chart, chartDom, c.data.map(function(d) { return d.name; }), zoomMessages);
+} else if (c.type === 'LINE' || c.type === 'AREA'
+|| c.type === 'STACKED_LINE' || c.type === 'STACKED_AREA') {
+var lineChartDom = c.chart.getDom();
+lineChartDom.style.position = 'relative';
+var lineClickHandled = false;
+c.chart.on('click', function(params) {
+if (params.componentType !== 'series' && params.componentType !== 'xAxis') return;
+lineClickHandled = true;
+var item = c.data[params.dataIndex];
+if (item) handleChartClick({ data: { code: item.code } }, chartId);
+});
+lineChartDom.addEventListener('click', function(e) {
+if (lineClickHandled) { lineClickHandled = false; return; }
+var domRect = lineChartDom.getBoundingClientRect();
+var offsetX = e.clientX - domRect.left;
+var offsetY = e.clientY - domRect.top;
+try {
+var gridRect = c.chart.getModel().getComponent('grid', 0).coordinateSystem.getRect();
+if (offsetX < gridRect.x || offsetX > gridRect.x + gridRect.width ||
+offsetY < gridRect.y || offsetY > gridRect.y + gridRect.height) return;
+} catch(err) { return; }
+var point = c.chart.convertFromPixel({ gridIndex: 0 }, [offsetX, offsetY]);
+var catIndex = Math.round(point[0]);
+if (catIndex >= 0 && catIndex < c.data.length) {
+handleChartClick({ data: { code: c.data[catIndex].code } }, chartId);
+}
+});
+if (isSeriesData(c.rawData)) {
+AspenCharts.setupAxisLabelEchartsTrigger(c.chart, c.data.map(function(d) { return d.name; }));
+} else {
+AspenCharts.setupAxisLabelTooltip(c.chart, lineChartDom, c.data.map(function(d) { return d.name; }), axisLabelValues(c), c.palette, '#ccc');
+}
+AspenCharts.setupZoomControls(c.chart, lineChartDom, c.data.map(function(d) { return d.name; }), zoomMessages);
+} else if (c.type === 'SCATTER' || c.type === 'BUBBLE') {
+c.chart.on('click', function(params) {
+if (params.componentType !== 'series') return;
+var item = c.data[params.dataIndex];
+if (item) handleChartClick({ data: { code: item.code } }, chartId);
+});
+var seenX = {};
+var distinctXValues = [];
+for (var pi = 0; pi < c.data.length; pi++) {
+var xv = c.data[pi].x;
+var xKey = String(xv);
+if (!seenX[xKey]) { seenX[xKey] = true; distinctXValues.push(xv); }
+}
+AspenCharts.setupZoomControlsNumeric(c.chart, c.chart.getDom(), distinctXValues, zoomMessages);
+} else {
+c.chart.on('click', function(params) {
+handleChartClick(params, chartId);
+});
+}
+});
+function submitInteractiveAnalyticsForm(sourceChartId) {
+var selectionsByChart = {};
+Object.keys(charts).forEach(function(key) {
+var c = charts[key];
+var active = c.data.filter(function(item) { return c.selected[item.code]; }).map(function(item) { return item.code; });
+selectionsByChart[key] = (active.length === c.data.length) ? [] : active;
+});
+var interactiveAnalyticsSelectedValues = document.getElementById('interactiveAnalyticsSelectedValues');
+if (interactiveAnalyticsSelectedValues) {
+try {
+interactiveAnalyticsSelectedValues.value = JSON.stringify(selectionsByChart);
+} catch (e) {
+interactiveAnalyticsSelectedValues.value = '{}';
+}
+}
+var anySelection = Object.keys(selectionsByChart).some(function(key) { return (selectionsByChart[key] || []).length > 0; });
+var form = document.forms['portalAssignmentListForm'];
+if (form && (anySelection || sourceChartId)) {
+doSubmit(2870, form);
+}
+}
+function resetChart(chart, data, selectedMap, chartId) {
+if (!chart) return;
+Object.keys(selectedMap).forEach(function(key) { selectedMap[key] = true; });
+var c = charts[chartId];
+if (c) {
+renderChart(c);
+if (c.type === 'BAR' || c.type === 'LINE' || c.type === 'AREA'
+|| c.type === 'STACKED_LINE' || c.type === 'STACKED_AREA'
+|| c.type === 'STACKED_BAR' || c.type === 'STACKED_BAR_CURVED' || c.type === 'GROUPED_BAR'
+|| c.type === 'SCATTER' || c.type === 'BUBBLE') {
+chart.dispatchAction({ type: 'dataZoom', start: 0, end: 100 });
+}
+}
+var interactiveAnalyticsSelectedValues = document.getElementById('interactiveAnalyticsSelectedValues');
+if (interactiveAnalyticsSelectedValues) {
+interactiveAnalyticsSelectedValues.value = '';
+}
+submitInteractiveAnalyticsForm(chartId);
+}
+if (document.getElementById('resetButton1')) {
+document.getElementById('resetButton1').addEventListener('click', function() {
+resetChart(chart1, pieData, selected, 'chart1');
+});
+}
+if (document.getElementById('resetButton2')) {
+document.getElementById('resetButton2').addEventListener('click', function() {
+resetChart(chart2, pieData2, selected2, 'chart2');
+});
+}
+if (document.getElementById('resetButton3')) {
+document.getElementById('resetButton3').addEventListener('click', function() {
+resetChart(chart3, pieData3, selected3, 'chart3');
+});
+}
+document.querySelectorAll('form').forEach(function(form) {
+form.addEventListener('submit', function() {
+var interactiveAnalyticsDataField = document.getElementById('interactiveAnalyticsData');
+var interactiveAnalyticsSelectedValues = document.getElementById('interactiveAnalyticsSelectedValues');
+try {
+interactiveAnalyticsDataField.value = ``;
+var selectionsByChart = {};
+Object.keys(charts).forEach(function(chartKey) {
+var c = charts[chartKey];
+var activeSelections = c.data.filter(function(item) { return c.selected[item.code]; }).map(function(item) { return item.code; });
+selectionsByChart[chartKey] = (activeSelections.length === c.data.length) ? [] : activeSelections;
+});
+interactiveAnalyticsSelectedValues.value = JSON.stringify(selectionsByChart);
+} catch (e) {
+interactiveAnalyticsDataField.value = '{}';
+interactiveAnalyticsSelectedValues.value = '{}';
+}
+});
+});
+window.addEventListener('resize', function() {
+requestAnimationFrame(function() {
+if (chart1) chart1.resize();
+if (chart2) chart2.resize();
+if (chart3) chart3.resize();
+});
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<input type="hidden" name="jumpToSearch" value="">
+<input type="hidden" name="initialSearch" value="">
+
+<script language="javaScript" src="js/debug.js"></script>
+<script language="javascript">
+document.onkeypress = function (theEvent)
+{
+var passKeyStroke = true;
+theEvent = theEvent || window.event;
+var keyCode = theEvent.keyCode || theEvent.which || 0;
+if (keyCode && theEvent.ctrlKey)
+{
+if (String.fromCharCode(keyCode) == 'F')
+{
+passKeyStroke = false;
+}
+if (String.fromCharCode(keyCode) == 'f')
+{
+passKeyStroke = false;
+}
+}
+return passKeyStroke;
+}
+document.onkeydown = function (theEvent)
+{
+var passKeyStroke = true;
+theEvent = theEvent || window.event;
+var keyCode = theEvent.keyCode || theEvent.which || 0;
+if (keyCode && theEvent.ctrlKey)
+{
+if (String.fromCharCode(keyCode) == 'F')
+{
+try
+{
+theEvent.keyCode = 0;
+}
+catch(e)
+{
+}
+passKeyStroke = false;
+doSearch();
+}
+if (String.fromCharCode(keyCode) == 'I')
+{
+try
+{
+theEvent.keyCode = 0;
+}
+catch(e)
+{
+}
+passKeyStroke = false;
+
+}
+if (String.fromCharCode(keyCode) == 'f')
+{
+passKeyStroke = false;
+}
+if (String.fromCharCode(keyCode) == 'i')
+{
+passKeyStroke = false;
+}
+}
+
+return passKeyStroke;
+}
+function doInitialSearch()
+{
+var initialSearch = prompt('Enter the name search value (first middle last)', '');
+if (initialSearch != null)
+{
+var form = document.forms['portalAssignmentListForm'];
+form.elements['initialSearch'].value = initialSearch;
+doSubmit(2340, form);
+}
+}
+function doSearch(externalSearchValue) {
+var searchValue;
+if (typeof(externalSearchValue) !== 'undefined') {
+searchValue = externalSearchValue;
+} else {
+searchValue = prompt('Enter the search value.', '');
+}
+if (searchValue != null) {
+var form = document.forms['portalAssignmentListForm'];
+form.elements['jumpToSearch'].value = searchValue;
+doSubmit(2020, form);
+}
+}
+</script>
+
+
+<table id="pageControls" border="0" width="100%" cellpadding="0" cellspacing="0">
+
+<tbody><tr valign="middle">
+<td width="33%" align="left" id="topPageTD">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</td>
+
+
+<td width="*" align="center" class="totalRecords" nowrap="">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table border="0" cellpadding="2" cellspacing="0">
+<tbody><tr valign="middle">
+<td>
+
+
+
+</td>
+<td class="listHeaderStatus">
+
+<span id="runningSelectionCount">0</span> of <span id="totalRecordsCount">25</span> selected
+
+
+</td>
+<td>
+
+
+<a id="eraserLink" href="javascript:clearRunningSelection('portalAssignmentListForm', 'allRows', 'selectedOids');">
+
+
+<img src="images/eraser.gif" title="Clear selected records." border="0" alt="Clear selected records."></a>
+
+<img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" ">
+</td>
+</tr>
+</tbody></table>
+
+</td>
+
+
+<td width="33%" align="right">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table class="listFilterLabel" border="0" cellpadding="0" cellspacing="0">
+<tbody><tr>
+<td nowrap="" class="listHeaderStatus" style="font-style: italic">
+
+
+
+
+
+
+All Records
+
+
+</td>
+
+</tr>
+</tbody></table>
+
+</td>
+
+</tr>
+</tbody></table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<input type="hidden" name="allowMultipleSelection" value="true">
+<input type="hidden" name="scrollDirection" value="" id="scrollDirection">
+
+
+
+<input type="hidden" name="fieldSetName" value="Default Fields">
+<input type="hidden" name="fieldSetOid" value="fsnX2ClsGcd   ">
+<input type="hidden" name="filterDefinitionId" value="###all">
+<input type="hidden" name="basedOnFilterDefinitionId" value="">
+<input type="hidden" name="filterDefinitionName" value="filter.allRecords">
+<input type="hidden" name="sortDefinitionId" value="default">
+<input type="hidden" name="sortDefinitionName" value="Date due">
+<input type="hidden" name="interactiveAnalyticsId" value="">
+<input type="hidden" name="interactiveAnalyticsName" value="">
+
+
+
+
+<input type="hidden" name="editColumn" value="">
+<input type="hidden" name="editEnabled" value="false">
+
+
+
+
+
+
+
+
+
+
+
+
+<script language="JavaScript">
+$(window).on("load", function()
+{
+
+
+
+});
+function saveEdit(columnHeader)
+{
+var form = document.forms['portalAssignmentListForm'];
+if ('true' != 'true' ||
+confirm('Save changes to column "' + columnHeader + '"?'))
+{
+doSubmit(140, form);
+}
+}
+function startEdit(columnIdentifier)
+{
+var form = document.forms['portalAssignmentListForm'];
+form.elements['editColumn'].value = columnIdentifier;
+doSubmit(120, form);
+}
+function cancelEdit(columnHeader)
+{
+var form = document.forms['portalAssignmentListForm'];
+if (confirm('Discard all changes to column "' + columnHeader + '"?'))
+{
+doSubmit(940, form);
+}
+}
+</script>
+
+
+
+
+
+
+<script src="js/grid.js?version=2026.2.6.228" type="text/javascript"></script>
+<script language="Javascript">
+function deleteError()
+{
+stopProgressMeter();
+var label = '<strong>ERROR:</strong> &nbsp; Communication error. Try again in a few minutes. If the problem persists, contact your system administrator. ';
+showAlertWindow(label, false, 400, 'button.ok', '');
+}
+function deleteSelected()
+{
+var customDeleteSelected = "";
+if (customDeleteSelected != null && customDeleteSelected != "null" && customDeleteSelected != "") {
+eval(customDeleteSelected);
+} else {
+var selection = document.forms['portalAssignmentListForm'].elements['runningSelection'];
+if (selection == null) {
+selection = document.forms['portalAssignmentListForm'].elements['singleSelection'];
+}
+if (selection != null && selection.value != '') {
+startProgressMeter();
+makeSynchronousXmlRequest("deleteWarning.do", "deleteSuccess", "deleteError()", "oids", selection.value);
+} else {
+alert('You must first select an item.');
+}
+}
+}
+function deleteSuccess(resultXml)
+{
+stopProgressMeter();
+var root = resultXml == null ? null : resultXml.getElementsByTagName("response")[0];
+var message = root == null ? "" : root.getAttribute("message");
+var mainTableName = root.getAttribute("mainTableName");
+if (message != null && message.length > 0)
+{
+var aClassName = 'GradebookColumnDefinition';
+if(mainTableName !== null && typeof mainTableName !== 'undefined' && mainTableName !== ''){
+aClassName = mainTableName;
+}
+var selectionCount = document.getElementById(runningSelectionCountId);
+var count = selectionCount.innerHTML;
+var label;
+if (count == 0)
+{
+label = '<strong>WARNING:</strong> &nbsp; Deleting these  ' + aClassName + ' records will also delete the following related records:<br><br>' + message + ' ';
+}
+else if (count == 1)
+{
+label = '<strong>WARNING:</strong> &nbsp; Deleting this ' + aClassName + ' record will also delete the following related records:<br><br>' + message + ' ';
+}
+else
+{
+label = '<strong>WARNING:</strong> &nbsp; Deleting these ' + count + ' ' + aClassName + ' records will also delete the following related records:<br><br>' + message + ' ';
+}
+showAlertWindow(label, false, 400, 'button.continue', "doSubmit(" + 130 + ", document.forms['portalAssignmentListForm']);", 'button.cancel', '');
+}
+else
+{
+var selectionCount = document.getElementById(runningSelectionCountId);
+var count = selectionCount.innerHTML;
+var message = 'Delete all ' + count + ' selected records?';
+showAlertWindow(message, false, 400, 'button.continue', "doSubmit(" + 130 + ", document.forms['portalAssignmentListForm']);", 'button.cancel', '');
+}
+}
+function omitSelected()
+{
+var selection = document.forms['portalAssignmentListForm'].elements['runningSelection'];
+if (selection == null)
+{
+selection = document.forms['portalAssignmentListForm'].elements['singleSelection'];
+}
+if (selection != null && selection.value != '')
+{
+doSubmit(1070, document.forms['portalAssignmentListForm']);
+}
+else
+{
+alert('You must first select an item.');
+}
+}
+function showSelected()
+{
+var selection = document.forms['portalAssignmentListForm'].elements['runningSelection'];
+if (selection == null)
+{
+selection = document.forms['portalAssignmentListForm'].elements['singleSelection'];
+}
+if (selection != null && selection.value != '')
+{
+doSubmit(1060, document.forms['portalAssignmentListForm']);
+}
+else
+{
+alert('You must first select an item.');
+}
+}
+function toggleListEdit()
+{
+doSubmit(2090, document.forms['portalAssignmentListForm']);
+}
+function toggleListTranslate()
+{
+doSubmit(2500, document.forms['portalAssignmentListForm']);
+}
+</script>
+
+
+
+<div id="dataGrid" class="listGrid" style="width: 1209.36px;">
+<table width="100%" cellspacing="1" border="0">
+
+
+
+
+
+<tbody><tr class="listHeader headerLabelBackgroundList" style="vertical-align: middle">
+
+<td width="1" class="listHeaderText">
+
+
+<label for="allRows" class="screenReaderHiddenLabel">Select all rows checkbox</label>
+<input type="checkbox" id="allRows" onclick="selectAllRows('portalAssignmentListForm', 'allRows', 'selectedOids', true);">
+
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<th id="gcdColName" onmouseover="this.className = 'listRowHighlight listHeaderText pointer pointer'" onmouseout="this.className = 'listHeaderText pointer'" class="listHeaderText pointer" onclick="javascript:doParamSubmit(2400, document.forms['portalAssignmentListForm'], 'gcdColName');" width="0" nowrap="">
+AssignmentName
+</th>
+
+
+
+
+<th id="relGcdGctOid.gctTypeDesc" onmouseover="this.className = 'listRowHighlight listHeaderText pointer pointer'" onmouseout="this.className = 'listHeaderText pointer'" class="listHeaderText pointer" onclick="javascript:doParamSubmit(2400, document.forms['portalAssignmentListForm'], 'relGcdGctOid.gctTypeDesc');" width="0" nowrap="">
+Category &gt; Desc
+</th>
+
+
+
+
+<th id="gcdTotalPoints" onmouseover="this.className = 'listRowHighlight listHeaderText pointer pointer'" onmouseout="this.className = 'listHeaderText pointer'" class="listHeaderText pointer" onclick="javascript:doParamSubmit(2400, document.forms['portalAssignmentListForm'], 'gcdTotalPoints');" width="0" nowrap="">
+Points Possible
+</th>
+
+
+
+
+<th id="gcdDateAsgn" onmouseover="this.className = 'listRowHighlight listHeaderText pointer pointer'" onmouseout="this.className = 'listHeaderText pointer'" class="listHeaderText pointer" onclick="javascript:doParamSubmit(2400, document.forms['portalAssignmentListForm'], 'gcdDateAsgn');" width="0" nowrap="">
+DateAsgn
+</th>
+
+
+
+
+<th id="gcdDateDue" onmouseover="this.className = 'listRowHighlight listHeaderText pointer pointer'" onmouseout="this.className = 'listHeaderText pointer'" class="listHeaderText pointer" onclick="javascript:doParamSubmit(2400, document.forms['portalAssignmentListForm'], 'gcdDateDue');" width="0" nowrap="">
+DateDue
+</th>
+
+
+
+
+<th id="gcdExtraCredit" onmouseover="this.className = 'listRowHighlight listHeaderText pointer pointer'" onmouseout="this.className = 'listHeaderText pointer'" class="listHeaderText pointer" onclick="javascript:doParamSubmit(2400, document.forms['portalAssignmentListForm'], 'gcdExtraCredit');" width="0" nowrap="">
+ExtraCredit
+</th>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<th class="listHeaderText">
+Score
+</th>
+
+<th class="listHeaderText">
+Assignment feedback
+</th>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UhVx6Q" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UhVx6Q" name="selectedOids" value="GCD00000UhVx6Q" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UhVx6Q', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UhVx6Q" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UhVx6Q');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UhVx6Q')">CompTIA 4.2</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/29/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/29/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td>M</td><td>(Calculates as 0 Missing)</td><td>0.0 / 10.0</td><td>(0.0)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UhVx6g" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UhVx6g" name="selectedOids" value="GCD00000UhVx6g" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UhVx6g', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UhVx6g" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UhVx6g');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UhVx6g')">Security Awareness Posters</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+20.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/29/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/29/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td>M</td><td>(Calculates as 0 Missing)</td><td>0.0 / 20.0</td><td>(0.0)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000Ubehgt" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000Ubehgt" name="selectedOids" value="GCD00000Ubehgt" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000Ubehgt', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000Ubehgt" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000Ubehgt');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000Ubehgt')">CompTIA 2.1 - 2.2</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+20.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/9/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/9/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(159,159,159); width: 90px;"></div><div class="percentFieldBarEmpty" style=" width: 10px;"></div><span class="percentFieldInlineLabel">90%</span></div></td><td>18.0 / 20.0</td><td>(18)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000Ubehde" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000Ubehde" name="selectedOids" value="GCD00000Ubehde" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000Ubehde', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000Ubehde" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000Ubehde');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000Ubehde')">Cybersecurity Test One</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+40.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/9/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+11/9/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(170,170,170); width: 75px;"></div><div class="percentFieldBarEmpty" style=" width: 25px;"></div><span class="percentFieldInlineLabel">75%</span></div></td><td>30.0 / 40.0</td><td>(30)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UYEgXl" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UYEgXl" name="selectedOids" value="GCD00000UYEgXl" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UYEgXl', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UYEgXl" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UYEgXl');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UYEgXl')">CIA TRIAD: Integrity Worksheet</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/29/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/29/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>10.0 / 10.0</td><td>(10)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UX2mrt" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UX2mrt" name="selectedOids" value="GCD00000UX2mrt" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UX2mrt', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UX2mrt" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UX2mrt');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UX2mrt')">CIA TRIAD: Confidentiality Worksheet</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+18.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/26/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/26/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>18.0 / 18.0</td><td>(18)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UX2mqe" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UX2mqe" name="selectedOids" value="GCD00000UX2mqe" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UX2mqe', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UX2mqe" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UX2mqe');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UX2mqe')">CompTIA 4.1</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/26/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/26/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(159,159,159); width: 90px;"></div><div class="percentFieldBarEmpty" style=" width: 10px;"></div><span class="percentFieldInlineLabel">90%</span></div></td><td>9.0 / 10.0</td><td>(9)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UX2moA" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UX2moA" name="selectedOids" value="GCD00000UX2moA" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UX2moA', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UX2moA" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UX2moA');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UX2moA')">CompTIA 4.3</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/26/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/26/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(173,173,173); width: 70px;"></div><div class="percentFieldBarEmpty" style=" width: 30px;"></div><span class="percentFieldInlineLabel">70%</span></div></td><td>7.0 / 10.0</td><td>(7)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000USWKSa" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000USWKSa" name="selectedOids" value="GCD00000USWKSa" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000USWKSa', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000USWKSa" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000USWKSa');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000USWKSa')">Unit 2 Test: Computer Hardware and Software</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+50.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/13/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10/13/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(157,157,157); width: 94px;"></div><div class="percentFieldBarEmpty" style=" width: 6px;"></div><span class="percentFieldInlineLabel">94%</span></div></td><td>47.0 / 50.0</td><td>(47)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UORPSO" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UORPSO" name="selectedOids" value="GCD00000UORPSO" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UORPSO', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UORPSO" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UORPSO');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UORPSO')">CompTIA 3.1</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/28/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/28/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(159,159,159); width: 90px;"></div><div class="percentFieldBarEmpty" style=" width: 10px;"></div><span class="percentFieldInlineLabel">90%</span></div></td><td>9.0 / 10.0</td><td>(9)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UMFtec" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UMFtec" name="selectedOids" value="GCD00000UMFtec" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UMFtec', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UMFtec" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtec');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtec')">CompTIA Module 6.1</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+5.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>5.0 / 5.0</td><td>(5)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UMFtfI" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UMFtfI" name="selectedOids" value="GCD00000UMFtfI" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UMFtfI', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UMFtfI" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtfI');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtfI')">CompTIA Module 6.2</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+15.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(166,166,166); width: 80px;"></div><div class="percentFieldBarEmpty" style=" width: 20px;"></div><span class="percentFieldInlineLabel">80%</span></div></td><td>12.0 / 15.0</td><td>(12)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UMFtg2" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UMFtg2" name="selectedOids" value="GCD00000UMFtg2" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UMFtg2', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UMFtg2" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtg2');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtg2')">CompTIA Module 6.3</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(166,166,166); width: 80px;"></div><div class="percentFieldBarEmpty" style=" width: 20px;"></div><span class="percentFieldInlineLabel">80%</span></div></td><td>8.0 / 10.0</td><td>(8)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UMFtgg" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UMFtgg" name="selectedOids" value="GCD00000UMFtgg" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UMFtgg', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UMFtgg" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtgg');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtgg')">CompTIA Module 6.4</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+15.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(162,162,162); width: 86px;"></div><div class="percentFieldBarEmpty" style=" width: 14px;"></div><span class="percentFieldInlineLabel">86%</span></div></td><td>13.0 / 15.0</td><td>(13)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UMFthb" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UMFthb" name="selectedOids" value="GCD00000UMFthb" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UMFthb', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UMFthb" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFthb');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFthb')">CompTIA Module 8.4</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(159,159,159); width: 90px;"></div><div class="percentFieldBarEmpty" style=" width: 10px;"></div><span class="percentFieldInlineLabel">90%</span></div></td><td>9.0 / 10.0</td><td>(9)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UMFtiY" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UMFtiY" name="selectedOids" value="GCD00000UMFtiY" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UMFtiY', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UMFtiY" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtiY');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UMFtiY')">CompTIA Module 8.5</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+5.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/21/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>5.0 / 5.0</td><td>(5)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UK3Qdm" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UK3Qdm" name="selectedOids" value="GCD00000UK3Qdm" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UK3Qdm', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UK3Qdm" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UK3Qdm');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UK3Qdm')">CompTIA Module 8.1</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/14/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/14/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>10.0 / 10.0</td><td>(10)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UK3QeO" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UK3QeO" name="selectedOids" value="GCD00000UK3QeO" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UK3QeO', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UK3QeO" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UK3QeO');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UK3QeO')">CompTIA Module 8.3</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/14/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/14/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(166,166,166); width: 80px;"></div><div class="percentFieldBarEmpty" style=" width: 20px;"></div><span class="percentFieldInlineLabel">80%</span></div></td><td>8.0 / 10.0</td><td>(8)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UGEMn9" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UGEMn9" name="selectedOids" value="GCD00000UGEMn9" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UGEMn9', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UGEMn9" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UGEMn9');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UGEMn9')">CompTIA 1.2</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/8/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/8/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(159,159,159); width: 90px;"></div><div class="percentFieldBarEmpty" style=" width: 10px;"></div><span class="percentFieldInlineLabel">90%</span></div></td><td>9.0 / 10.0</td><td>(9)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UHyFv3" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UHyFv3" name="selectedOids" value="GCD00000UHyFv3" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UHyFv3', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UHyFv3" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UHyFv3');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UHyFv3')">CompTIA 5.1</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+5.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/8/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/8/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>5.0 / 5.0</td><td>(5)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UGEQ18" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UGEQ18" name="selectedOids" value="GCD00000UGEQ18" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UGEQ18', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UGEQ18" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UGEQ18');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UGEQ18')">CompTIA 8.2</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/8/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+9/8/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>10.0 / 10.0</td><td>(10)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UFb59v" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UFb59v" name="selectedOids" value="GCD00000UFb59v" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UFb59v', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UFb59v" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UFb59v');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UFb59v')">Career Exploration Presentations</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+50.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/31/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/31/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>50.0 / 50.0</td><td>(50)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UDIstp" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UDIstp" name="selectedOids" value="GCD00000UDIstp" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UDIstp', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UDIstp" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UDIstp');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UDIstp')">How Computer Science Benefits Society</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/24/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/24/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>10.0 / 10.0</td><td>(10)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="">
+
+<td width="1">
+
+
+<label for="GCD00000UAwy0E" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UAwy0E" name="selectedOids" value="GCD00000UAwy0E" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UAwy0E', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UAwy0E" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UAwy0E');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UAwy0E')">General Safety Quiz</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+18.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/17/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/17/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>18.0 / 18.0</td><td>(18)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+<tr class="listCell listRowHeight   " style="background-color: #F5F5F5;">
+
+<td width="1">
+
+
+<label for="GCD00000UAwy19" class="screenReaderHiddenLabel">Select current record checkbox</label>
+<input type="checkbox" id="GCD00000UAwy19" name="selectedOids" value="GCD00000UAwy19" onclick="selectMultipleRow('portalAssignmentListForm', 'allRows', 'GCD00000UAwy19', true);">
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+<td id="GCD00000UAwy19" onmouseover="this.className = 'listRowHighlight pointer'" onmouseout="this.className = 'pointer'" class="pointer" onclick="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UAwy19');" width="0" nowrap="">
+<a href="javascript:doParamSubmit(2100, document.forms['portalAssignmentListForm'], 'GCD00000UAwy19')">Professional Email Submission</a>
+</td>
+
+
+
+<td nowrap="">
+
+
+Coursework
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+10.0
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/17/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+8/17/2026
+
+
+</td>
+
+
+
+<td nowrap="">
+
+
+N
+
+
+</td>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<td nowrap="">
+
+
+<table><tbody><tr><td><div class="percentFieldContainer"><div class="percentFieldBarFill" style="background-color: rgb(153,153,153); width: 100px;"></div><div class="percentFieldBarEmpty" style=" width: 0px;"></div><span class="percentFieldInlineLabel">100%</span></div></td><td>10.0 / 10.0</td><td>(10)</td></tr></tbody></table>
+
+
+</td>
+
+<td nowrap="">
+
+</td>
+
+
+
+
+
+</tr>
+
+
+
+
+
+<script language="Javascript">totalRecords = 25;</script>
+
+</tbody></table>
+
+
+<input type="hidden" name="runningSelection" value="">
+<input type="hidden" name="runningTranslatedSelection" value="">
+<script language="Javascript">preselectRows('portalAssignmentListForm', 'allRows', true);</script>
+
+
+</div>
+
+
+
+
+
+
+
+
+</td>
+<td>
+
+
+
+</td>
+</tr>
+<tr>
+<td height="*" class="borderRight">
+<img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" ">
+</td>
+</tr>
+</tbody></table>
+</div>
+</td>
+</tr>
+</tbody></table>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script language="JavaScript">
+function displayActionMessages(messagesArray, isErrorMessage)
+{
+var messages = messagesArray.join("<br>");
+
+
+showMessageWindow(messages, isErrorMessage, false, 250);
+if(!isErrorMessage) {
+$(function(){$('#messageWindow').stop().animate({opacity: 1.0}, 2000).fadeTo(500, 0, closeMessageWindow);});
+}
+
+}
+</script>
+
+<div id="messageWindow"><img src="images/spacer.gif" height="1" width="1" style="display: block;" alt=" "></div>
+<script language="JavaScript">
+setInitialMaximizedState('Maximize', 'Minimize');
+</script>
+
+
+<script language="Javascript">function windowResizeHandler(e) {resizeGrid('dataGrid');} windowResizeHandler(); window.onresize = windowResizeHandler;</script>
+
+
+
+<div style="position: fixed; left: 0px; right: 0px; bottom: 0px; height: 16px; overflow: auto hidden; z-index: 2147483647; background: none; display: none;"><div style="height: 1px; width: 1366px;"></div></div></body></html>

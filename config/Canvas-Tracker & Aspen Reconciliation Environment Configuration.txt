@@ -37,13 +37,23 @@ MQTT_PASSWORD=your_mqtt_password
 MQTT_DISCOVERY_PREFIX=homeassistant
 MQTT_RETAIN=true
 
-# --- Agentic LLM Hook (Local Ollama / Open WebUI on bigdata) ---
+# --- Agentic LLM Hook (Local Ollama / Open WebUI on bigdata, or Google Gemini) ---
+# Set LLM_PROVIDER=gemini to use Google Gemini for triage/briefings too
+LLM_PROVIDER=openai
 # Ollama exposes an OpenAI-compatible /v1 endpoint on port 11434
 LLM_BASE_URL=http://bigdata:11434/v1
 LLM_API_KEY=ollama
 LLM_MODEL=gpt-oss:20b
 LLM_TIMEOUT_SECONDS=45
 LLM_TEMPERATURE=0.1
+
+# --- Gemini Course-Level Canvas <-> Aspen Dataset Reconciliation ---
+# Auto-enabled when GEMINI_API_KEY is set (override with GEMINI_RECONCILE_ENABLED=false)
+GEMINI_API_KEY=
+GEMINI_RECONCILE_ENABLED=true
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MIN_CONFIDENCE=0.75
+GEMINI_MAX_DATE_GAP_DAYS=21
 
 # --- Optional: PostgreSQL Historical Snapshot Persistence ---
 POSTGRES_ENABLED=false

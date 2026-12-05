@@ -42,11 +42,11 @@ def _resolve_canvas_status(item: Dict[str, Any]) -> str:
             return "Excused"
         if sub.get("missing"):
             return "Missing"
-        if sub.get("late"):
-            return "Late"
         wf = str(sub.get("workflow_state") or "").strip().lower()
         if wf == "graded":
             return "Graded"
+        if sub.get("late"):
+            return "Late"
         if wf in {"submitted", "pending_review"}:
             return "Submitted"
         if wf == "unsubmitted":
@@ -178,6 +178,18 @@ def run_canvas_scraper(
         canvas_score = float(raw_score) if isinstance(raw_score, (int, float)) else None
         raw_grade = sub.get("grade")
         canvas_grade = str(raw_grade) if raw_grade is not None else None
+        raw_sec_late = sub.get("seconds_late")
+        seconds_late = (
+            int(raw_sec_late)
+            if isinstance(raw_sec_late, (int, float)) and raw_sec_late > 0
+            else None
+        )
+        raw_deducted = sub.get("points_deducted")
+        points_deducted = (
+            float(raw_deducted)
+            if isinstance(raw_deducted, (int, float)) and raw_deducted > 0
+            else None
+        )
 
         records.append(
             CanvasAssignmentRecord(
@@ -194,6 +206,9 @@ def run_canvas_scraper(
                 canvas_score=canvas_score,
                 canvas_grade=canvas_grade,
                 excused=bool(sub.get("excused", False)),
+                is_late=bool(sub.get("late", False)),
+                seconds_late=seconds_late,
+                points_deducted=points_deducted,
                 submitted_at=_normalize_iso_date(sub.get("submitted_at")),
                 lock_at=_normalize_iso_date(item.get("lock_at")),
                 link=item.get("html_url") or item.get("url") or "",

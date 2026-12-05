@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from canvas_tracker.aspen_scraper import AspenStudentConfig
+from canvas_tracker.gemini_reconciler import GeminiReconcilerConfig
 from canvas_tracker.hooks import DecisionModelConfig, LLMAgentConfig
 from canvas_tracker.reconciler import ReconciliationConfig
 
@@ -69,6 +70,7 @@ class GlobalDefaultsConfig(BaseModel):
     default_lead_days: int = 7
     gantt_horizon_days: int = 21
     reconciliation: ReconciliationConfig = Field(default_factory=ReconciliationConfig)
+    gemini_reconciler: GeminiReconcilerConfig = Field(default_factory=GeminiReconcilerConfig)
     decision_model: DecisionModelConfig = Field(default_factory=DecisionModelConfig)
     llm_agent: LLMAgentConfig = Field(default_factory=LLMAgentConfig)
 
@@ -184,21 +186,66 @@ def load_app_config(config_path: Path) -> AppConfig:
         cfg = AppConfig.model_validate(interpolated)
 
     # Overlay .env connection parameters onto LLMAgentConfig
+    llm_provider = os.getenv("LLM_PROVIDER", cfg.global_defaults.llm_agent.provider).strip().lower()
+    if llm_provider in {"openai", "gemini"}:
+        cfg.global_defaults.llm_agent.provider = llm_provider  # type: ignore[assignment]
     cfg.global_defaults.llm_agent.base_url = os.getenv(
         "LLM_BASE_URL", cfg.global_defaults.llm_agent.base_url
     )
-    cfg.global_defaults.llm_agent.api_key = os.getenv(
-        "LLM_API_KEY", cfg.global_defaults.llm_agent.api_key
-    )
-    cfg.global_defaults.llm_agent.model = os.getenv(
-        "LLM_MODEL", cfg.global_defaults.llm_agent.model
-    )
+    if cfg.global_defaults.llm_agent.provider == "gemini":
+        cfg.global_defaults.llm_agent.api_key = (
+            os.getenv("GEMINI_API_KEY")
+            or os.getenv("GOOGLE_API_KEY")
+            or os.getenv("LLM_API_KEY")
+            or cfg.global_defaults.llm_agent.api_key
+        )
+        cfg.global_defaults.llm_agent.model = os.getenv(
+            "GEMINI_MODEL",
+            os.getenv("LLM_MODEL", "gemini-3.5-flash-lite"),
+        )
+    else:
+        cfg.global_defaults.llm_agent.api_key = os.getenv(
+            "LLM_API_KEY", cfg.global_defaults.llm_agent.api_key
+        )
+        cfg.global_defaults.llm_agent.model = os.getenv(
+            "LLM_MODEL", cfg.global_defaults.llm_agent.model
+        )
     cfg.global_defaults.llm_agent.timeout_seconds = float(
         os.getenv("LLM_TIMEOUT_SECONDS", str(cfg.global_defaults.llm_agent.timeout_seconds))
     )
     cfg.global_defaults.llm_agent.temperature = float(
         os.getenv("LLM_TEMPERATURE", str(cfg.global_defaults.llm_agent.temperature))
     )
+
+    # Overlay .env parameters onto GeminiReconcilerConfig
+    gemini_api_key = (
+        os.getenv("GEMINI_API_KEY")
+        or os.getenv("GOOGLE_API_KEY")
+        or cfg.global_defaults.gemini_reconciler.api_key
+    )
+    cfg.global_defaults.gemini_reconciler.api_key = gemini_api_key
+    gemini_enabled_env = os.getenv("GEMINI_RECONCILE_ENABLED")
+    if gemini_enabled_env is not None:
+        cfg.global_defaults.gemini_reconciler.enabled = gemini_enabled_env.strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
+    elif gemini_api_key and not cfg.global_defaults.gemini_reconciler.enabled:
+        # Auto-enable Gemini dataset reconciliation when GEMINI_API_KEY is explicitly configured
+        cfg.global_defaults.gemini_reconciler.enabled = True
+    cfg.global_defaults.gemini_reconciler.model = os.getenv(
+        "GEMINI_MODEL", cfg.global_defaults.gemini_reconciler.model
+    )
+    if os.getenv("GEMINI_MIN_CONFIDENCE"):
+        cfg.global_defaults.gemini_reconciler.min_confidence = float(
+            os.environ["GEMINI_MIN_CONFIDENCE"]
+        )
+    if os.getenv("GEMINI_MAX_DATE_GAP_DAYS"):
+        cfg.global_defaults.gemini_reconciler.max_date_gap_days = int(
+            os.environ["GEMINI_MAX_DATE_GAP_DAYS"]
+        )
+
     cfg.global_defaults.reconciliation.default_lead_days = (
         cfg.global_defaults.default_lead_days
     )
