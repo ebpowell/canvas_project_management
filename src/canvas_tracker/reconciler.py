@@ -106,6 +106,12 @@ class UnifiedAssignment(BaseModel):
     is_discrepancy: bool = False
     inquiry_draft: str | None = None
 
+    # Lifecycle & change-tracking metadata (populated by AssignmentHistoryStore)
+    first_seen_at: str | None = None
+    last_seen_at: str | None = None
+    last_changed_at: str | None = None
+    change_count: int = 0
+
     # Enriched by DecisionModelHook
     risk_score: float = 0.0
     urgency_tier: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"] = "MEDIUM"
@@ -133,7 +139,7 @@ class UnifiedAssignment(BaseModel):
         return ""
 
     def to_sheet_row(self) -> list[Any]:
-        """Return 16-column row for Google Sheets Raw_Data tab."""
+        """Return 18-column row for Google Sheets Raw_Data tab."""
         weight_or_pts = (
             f"{self.grade_weight_pct}%"
             if self.grade_weight_pct is not None
@@ -162,6 +168,8 @@ class UnifiedAssignment(BaseModel):
             self.submitted_at or "",
             self.lock_at or "",
             self.timeliness_label(),
+            self.first_seen_at or "",
+            self.last_changed_at or "",
         ]
 
     def to_discrepancy_row(self) -> list[Any]:

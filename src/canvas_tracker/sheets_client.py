@@ -9,6 +9,7 @@ import gspread
 
 from canvas_tracker.aspen_scraper import AspenAssignmentRecord
 from canvas_tracker.config import StudentConfig, StudentEntryConfig
+from canvas_tracker.history_store import AssignmentChangeRecord
 from canvas_tracker.normalizer import NormalizedAssignment
 from canvas_tracker.reconciler import UnifiedAssignment
 
@@ -126,6 +127,8 @@ class GoogleSheetsSync:
             "Submitted At",
             "Lock Date",
             "Timeliness",
+            "First Seen",
+            "Last Changed",
         ]
         disc_headers = [
             "Course",
@@ -251,6 +254,60 @@ class GoogleSheetsSync:
             return True
         except Exception as exc:
             logger.error("Aspen tab Google Sheets sync failed for '%s': %s", entry.id, exc)
+            return False
+
+    def sync_changes_tab(
+        self,
+        student: StudentEntryConfig | StudentConfig,
+        change_events: List[AssignmentChangeRecord],
+    ) -> bool:
+        """Write chronological field-level change records to a Changes_<Student> tab."""
+        if not self._client and not self.connect():
+            return False
+
+        entry = student.to_student_entry() if isinstance(student, StudentConfig) else student
+        changes_tab = f"Changes_{entry.display_name}"
+        headers = [
+            "Detected At (UTC)",
+            "Event",
+            "Course",
+            "Assignment",
+            "Field",
+            "Old Value",
+            "New Value",
+            "UID",
+        ]
+
+        try:
+            rows: list[list[object]] = [headers]
+            for ev in change_events:
+                rows.append(ev.to_sheet_row())
+
+            ws = self._get_or_create_tab(
+                changes_tab,
+                rows=max(200, len(rows) + 10),
+                cols=len(headers),
+            )
+            if not ws:
+                return False
+
+            if ws.row_count < len(rows) or ws.col_count < len(headers):
+                ws.resize(
+                    rows=max(ws.row_count, len(rows) + 10),
+                    cols=max(ws.col_count, len(headers)),
+                )
+
+            ws.clear()
+            ws.update(range_name="A1", values=rows, value_input_option="USER_ENTERED")
+            logger.info(
+                "Synced %d change records to tab '%s' for '%s'",
+                len(change_events),
+                changes_tab,
+                entry.id,
+            )
+            return True
+        except Exception as exc:
+            logger.error("Changes tab Google Sheets sync failed for '%s': %s", entry.id, exc)
             return False
 
 

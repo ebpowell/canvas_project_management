@@ -23,6 +23,7 @@ from canvas_tracker.config import (
     load_students_config,
 )
 from canvas_tracker.gemini_reconciler import GeminiDatasetReconciler
+from canvas_tracker.history_store import AssignmentHistoryStore, SyncDiffResult
 from canvas_tracker.hooks import (
     AgenticLLMHook,
     build_decision_model,
@@ -79,7 +80,9 @@ def process_student(
     sheets_client: Optional[GoogleSheetsSync],
     state_dir: Path,
     dry_run: bool = False,
-) -> None:
+    history_store: Optional[AssignmentHistoryStore] = None,
+    changes_only: bool = False,
+) -> Optional[SyncDiffResult]:
     """Run all 6 stages for a single configured student."""
     logger.info("=== Starting pipeline run for student '%s' ===", student.id)
 
@@ -153,7 +156,19 @@ def process_student(
     else:
         daily_briefing = None
 
-    # 6a. Persist full state snapshot to disk for external agent tools
+    # 5b. Record lifecycle timestamps & field-level change history (SQLite / PostgreSQL)
+    diff_result: Optional[SyncDiffResult] = None
+    if history_store is not None:
+        try:
+            diff_result = history_store.record_sync(
+                student_id=student.id,
+                assignments=scored_assignments,
+            )
+            scored_assignments = diff_result.enriched_assignments
+        except Exception as exc:
+            logger.error("History store recording failed for '%s': %s", student.id, exc)
+
+    # 6a. Persist full state snapshot and changes-only delta to disk
     state_dir.mkdir(parents=True, exist_ok=True)
     state_file = state_dir / f"state_{student.id}.json"
     state_file.write_text(
@@ -165,11 +180,38 @@ def process_student(
         encoding="utf-8",
     )
 
+    if diff_result is not None:
+        changes_file = state_dir / f"changes_{student.id}.json"
+        changes_file.write_text(
+            json.dumps(
+                {
+                    "run_id": diff_result.run_id,
+                    "student_id": diff_result.student_id,
+                    "synced_at": diff_result.synced_at,
+                    "new_count": len(diff_result.new_assignments),
+                    "changed_count": len(diff_result.changed_assignments),
+                    "unchanged_count": diff_result.unchanged_count,
+                    "change_events": [e.model_dump() for e in diff_result.change_events],
+                    "delta_assignments": [a.model_dump() for a in diff_result.delta_assignments],
+                },
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
     if dry_run:
         logger.info("[Dry Run] Skipping Google Sheets and MQTT publishing for '%s'.", student.id)
-        return
+        return diff_result
 
-    # 6b. Sync full dataset to Google Sheets
+    if changes_only and diff_result is not None and not diff_result.change_events:
+        logger.info(
+            "No assignment changes detected for '%s'; skipping external sync (--changes-only).",
+            student.id,
+        )
+        return diff_result
+
+    # 6b. Sync dataset to Google Sheets
     if sheets_client:
         try:
             sheets_client.sync_unified_assignments(
@@ -180,6 +222,16 @@ def process_student(
                 sheets_client.sync_aspen_tab(
                     student=student,
                     aspen_records=aspen_records,
+                )
+            if history_store is not None:
+                recent_changes = (
+                    diff_result.change_events
+                    if changes_only and diff_result is not None
+                    else history_store.get_recent_changes(student.id, limit=250)
+                )
+                sheets_client.sync_changes_tab(
+                    student=student,
+                    change_events=recent_changes,
                 )
         except Exception as exc:
             logger.error("Google Sheets sync failed for '%s': %s", student.id, exc)
@@ -205,12 +257,14 @@ def process_student(
         logger.error("MQTT publish failed for '%s': %s", student.id, exc)
 
     logger.info("=== Completed pipeline run for student '%s' ===", student.id)
+    return diff_result
 
 
 def run_pipeline(
     config_path: Optional[Path] = None,
     settings: Optional[AppSettings] = None,
     dry_run: bool = False,
+    changes_only: bool = False,
 ) -> None:
     """Execute the multi-stage synchronization pipeline for all configured students."""
     app_settings = settings or AppSettings()
@@ -256,6 +310,13 @@ def run_pipeline(
         spreadsheet_name_or_id=sheets_id,
     )
 
+    history_store = AssignmentHistoryStore.from_env(state_dir)
+    effective_changes_only = changes_only or os.getenv("CHANGES_ONLY", "false").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+
     for student in cfg.students:
         if not student.enabled:
             logger.info("Skipping disabled student '%s'", student.id)
@@ -269,6 +330,8 @@ def run_pipeline(
                 sheets_client=sheets_client,
                 state_dir=state_dir,
                 dry_run=dry_run,
+                history_store=history_store,
+                changes_only=effective_changes_only,
             )
         except Exception as exc:
             logger.exception("Unhandled error processing student '%s': %s", student.id, exc)
