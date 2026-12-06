@@ -1,10 +1,10 @@
 # Build/Download the Canvas-Scraper Go CLI binary
-FROM golang:1.23-bookworm AS go-builder
+FROM golang:bookworm AS go-builder
 
 WORKDIR /src/canvas-scraper
 RUN mkdir -p /out \
     && git clone --depth 1 https://github.com/jdansak/Canvas-Scraper.git . \
-    && CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/canvas-scraper .
+    && GOTOOLCHAIN=auto CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/canvas-scraper .
 
 
 # Build Python dependencies with uv
