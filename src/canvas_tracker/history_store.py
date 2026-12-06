@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -13,7 +14,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from canvas_tracker.reconciler import UnifiedAssignment
+from canvas_tracker.aspen_scraper import AspenAssignmentRecord
+from canvas_tracker.reconciler import CanvasAssignmentRecord, UnifiedAssignment
 
 try:
     import psycopg
@@ -134,21 +136,29 @@ def _normalize_postgres_dsn(database_url: str) -> str:
 # ==============================================================================
 
 
+_SCHEMA_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
 class AssignmentHistoryStore:
     """
     Tracks when every assignment is first detected (`first_seen_at`), when any tracked
-    field mutates (`last_changed_at`), and persists a field-level audit log of changes.
+    field mutates (`last_changed_at`), persists raw Canvas & Aspen pulls, and writes
+    a field-level audit log of changes.
 
     Supports both:
     - SQLite (default, zero-config at `<state_dir>/canvas_tracker.db`)
-    - PostgreSQL (`POSTGRES_ENABLED=true` + `DATABASE_URL=postgresql://...`)
+    - PostgreSQL (`POSTGRES_ENABLED=true` + `DATABASE_URL=postgresql://...`, schema `canvas_aspen`)
     """
 
     def __init__(
         self,
         sqlite_path: Path | None = None,
         postgres_url: str | None = None,
+        schema: str = "canvas_aspen",
     ) -> None:
+        if not _SCHEMA_NAME_RE.match(schema):
+            raise ValueError(f"Invalid SQL schema name: {schema!r}")
+        self.schema = schema
         self.postgres_url = _normalize_postgres_dsn(postgres_url) if postgres_url else None
         self.sqlite_path = sqlite_path or Path("data/canvas_tracker.db")
         self.backend: Literal["postgres", "sqlite"] = "sqlite"
@@ -175,16 +185,20 @@ class AssignmentHistoryStore:
             "yes",
         }
         db_url = os.getenv("DATABASE_URL", "").strip()
+        pg_schema = os.getenv("POSTGRES_SCHEMA", "canvas_aspen").strip() or "canvas_aspen"
         sqlite_file = Path(os.getenv("HISTORY_SQLITE_PATH", str(state_dir / "canvas_tracker.db")))
         if pg_enabled and db_url:
-            return cls(sqlite_path=sqlite_file, postgres_url=db_url)
-        return cls(sqlite_path=sqlite_file, postgres_url=None)
+            return cls(sqlite_path=sqlite_file, postgres_url=db_url, schema=pg_schema)
+        return cls(sqlite_path=sqlite_file, postgres_url=None, schema=pg_schema)
 
     def _connect(self) -> Any:
         if self.backend == "postgres" and self.postgres_url and psycopg is not None:
             return psycopg.connect(self.postgres_url)
         self.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
         return sqlite3.connect(str(self.sqlite_path))
+
+    def _table(self, name: str) -> str:
+        return f"{self.schema}.{name}" if self.backend == "postgres" else name
 
     def _ph(self, count: int) -> str:
         token = "%s" if self.backend == "postgres" else "?"
@@ -199,58 +213,129 @@ class AssignmentHistoryStore:
             if self.backend == "postgres"
             else "INTEGER PRIMARY KEY AUTOINCREMENT"
         )
-        stmts = [
-            """
-            CREATE TABLE IF NOT EXISTS sync_runs (
-                run_id TEXT PRIMARY KEY,
-                student_id TEXT NOT NULL,
-                started_at TEXT NOT NULL,
-                total_count INTEGER NOT NULL,
-                new_count INTEGER NOT NULL,
-                changed_count INTEGER NOT NULL,
-                unchanged_count INTEGER NOT NULL,
-                change_events_count INTEGER NOT NULL
-            )
-            """,
-            """
-            CREATE TABLE IF NOT EXISTS assignment_snapshots (
-                student_id TEXT NOT NULL,
-                uid TEXT NOT NULL,
-                course TEXT NOT NULL,
-                name TEXT NOT NULL,
-                first_seen_at TEXT NOT NULL,
-                last_seen_at TEXT NOT NULL,
-                last_changed_at TEXT,
-                change_count INTEGER NOT NULL DEFAULT 0,
-                tracked_fields_json TEXT NOT NULL,
-                full_record_json TEXT NOT NULL,
-                PRIMARY KEY (student_id, uid)
-            )
-            """,
-            f"""
-            CREATE TABLE IF NOT EXISTS assignment_changes (
-                id {id_col},
-                run_id TEXT NOT NULL,
-                student_id TEXT NOT NULL,
-                uid TEXT NOT NULL,
-                course TEXT NOT NULL,
-                assignment_name TEXT NOT NULL,
-                event_type TEXT NOT NULL,
-                field_name TEXT NOT NULL,
-                old_value TEXT,
-                new_value TEXT,
-                detected_at TEXT NOT NULL
-            )
-            """,
-            """
-            CREATE INDEX IF NOT EXISTS idx_changes_student_time
-            ON assignment_changes (student_id, detected_at DESC)
-            """,
-            """
-            CREATE INDEX IF NOT EXISTS idx_changes_student_uid
-            ON assignment_changes (student_id, uid)
-            """,
-        ]
+        t_runs = self._table("sync_runs")
+        t_snapshots = self._table("assignment_snapshots")
+        t_changes = self._table("assignment_changes")
+        t_raw_canvas = self._table("raw_canvas_records")
+        t_raw_aspen = self._table("raw_aspen_records")
+
+        stmts: list[str] = []
+        if self.backend == "postgres":
+            stmts.append(f"CREATE SCHEMA IF NOT EXISTS {self.schema}")
+
+        stmts.extend(
+            [
+                f"""
+                CREATE TABLE IF NOT EXISTS {t_runs} (
+                    run_id TEXT PRIMARY KEY,
+                    student_id TEXT NOT NULL,
+                    started_at TEXT NOT NULL,
+                    total_count INTEGER NOT NULL,
+                    new_count INTEGER NOT NULL,
+                    changed_count INTEGER NOT NULL,
+                    unchanged_count INTEGER NOT NULL,
+                    change_events_count INTEGER NOT NULL
+                )
+                """,
+                f"""
+                CREATE TABLE IF NOT EXISTS {t_raw_canvas} (
+                    id {id_col},
+                    run_id TEXT NOT NULL,
+                    student_id TEXT NOT NULL,
+                    canvas_id TEXT NOT NULL,
+                    course_id INTEGER,
+                    course_name TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    start_date TEXT,
+                    due_date TEXT,
+                    status TEXT NOT NULL,
+                    points_possible REAL,
+                    grade_weight_pct REAL,
+                    assignment_group_name TEXT,
+                    canvas_score REAL,
+                    canvas_grade TEXT,
+                    excused INTEGER NOT NULL DEFAULT 0,
+                    is_late INTEGER NOT NULL DEFAULT 0,
+                    seconds_late INTEGER,
+                    points_deducted REAL,
+                    submitted_at TEXT,
+                    lock_at TEXT,
+                    link TEXT,
+                    captured_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL
+                )
+                """,
+                f"""
+                CREATE TABLE IF NOT EXISTS {t_raw_aspen} (
+                    id {id_col},
+                    run_id TEXT NOT NULL,
+                    student_id TEXT NOT NULL,
+                    aspen_course_code TEXT NOT NULL,
+                    aspen_course_name TEXT NOT NULL,
+                    canonical_course_name TEXT NOT NULL,
+                    canvas_course_id INTEGER,
+                    title TEXT NOT NULL,
+                    category TEXT,
+                    assigned_date TEXT,
+                    due_date TEXT,
+                    score_raw TEXT,
+                    score_numeric REAL,
+                    score_max REAL,
+                    score_pct REAL,
+                    status_flag TEXT NOT NULL,
+                    is_missing_or_zero INTEGER NOT NULL DEFAULT 0,
+                    captured_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL
+                )
+                """,
+                f"""
+                CREATE TABLE IF NOT EXISTS {t_snapshots} (
+                    student_id TEXT NOT NULL,
+                    uid TEXT NOT NULL,
+                    course TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    first_seen_at TEXT NOT NULL,
+                    last_seen_at TEXT NOT NULL,
+                    last_changed_at TEXT,
+                    change_count INTEGER NOT NULL DEFAULT 0,
+                    tracked_fields_json TEXT NOT NULL,
+                    full_record_json TEXT NOT NULL,
+                    PRIMARY KEY (student_id, uid)
+                )
+                """,
+                f"""
+                CREATE TABLE IF NOT EXISTS {t_changes} (
+                    id {id_col},
+                    run_id TEXT NOT NULL,
+                    student_id TEXT NOT NULL,
+                    uid TEXT NOT NULL,
+                    course TEXT NOT NULL,
+                    assignment_name TEXT NOT NULL,
+                    event_type TEXT NOT NULL,
+                    field_name TEXT NOT NULL,
+                    old_value TEXT,
+                    new_value TEXT,
+                    detected_at TEXT NOT NULL
+                )
+                """,
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_raw_canvas_student_time
+                ON {t_raw_canvas} (student_id, captured_at DESC)
+                """,
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_raw_aspen_student_time
+                ON {t_raw_aspen} (student_id, captured_at DESC)
+                """,
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_changes_student_time
+                ON {t_changes} (student_id, detected_at DESC)
+                """,
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_changes_student_uid
+                ON {t_changes} (student_id, uid)
+                """,
+            ]
+        )
 
         conn = self._connect()
         try:
@@ -266,21 +351,30 @@ class AssignmentHistoryStore:
         student_id: str,
         assignments: list[UnifiedAssignment],
         synced_at: str | None = None,
+        canvas_records: list[CanvasAssignmentRecord] | None = None,
+        aspen_records: list[AspenAssignmentRecord] | None = None,
     ) -> SyncDiffResult:
         """
-        Compare current assignments against stored snapshots, persist timestamps and
-        field-level change records, and return enriched assignments + changes-only delta.
+        Compare current assignments against stored snapshots, persist raw Canvas/Aspen
+        pulls, timestamps, and field-level change records, and return enriched assignments
+        + changes-only delta.
         """
         now_iso = synced_at or _utc_now_iso()
         run_id = f"{now_iso}_{uuid.uuid4().hex[:8]}"
+
+        t_runs = self._table("sync_runs")
+        t_snapshots = self._table("assignment_snapshots")
+        t_changes = self._table("assignment_changes")
+        t_raw_canvas = self._table("raw_canvas_records")
+        t_raw_aspen = self._table("raw_aspen_records")
 
         conn = self._connect()
         try:
             cur = conn.cursor()
             cur.execute(
                 self._sql(
-                    "SELECT uid, first_seen_at, last_changed_at, change_count, tracked_fields_json "
-                    "FROM assignment_snapshots WHERE student_id = ?"
+                    f"SELECT uid, first_seen_at, last_changed_at, change_count, tracked_fields_json "
+                    f"FROM {t_snapshots} WHERE student_id = ?"
                 ),
                 (student_id,),
             )
@@ -394,7 +488,7 @@ class AssignmentHistoryStore:
                 if migrated_from_uid:
                     cur.execute(
                         self._sql(
-                            "DELETE FROM assignment_snapshots WHERE student_id = ? AND uid = ?"
+                            f"DELETE FROM {t_snapshots} WHERE student_id = ? AND uid = ?"
                         ),
                         (student_id, migrated_from_uid),
                     )
@@ -402,7 +496,7 @@ class AssignmentHistoryStore:
 
                 upsert_sql = self._sql(
                     f"""
-                    INSERT INTO assignment_snapshots (
+                    INSERT INTO {t_snapshots} (
                         student_id, uid, course, name,
                         first_seen_at, last_seen_at, last_changed_at, change_count,
                         tracked_fields_json, full_record_json
@@ -433,11 +527,91 @@ class AssignmentHistoryStore:
                     ),
                 )
 
+            # Persist raw Canvas & Aspen records for this run
+            if canvas_records:
+                insert_raw_canvas_sql = self._sql(
+                    f"""
+                    INSERT INTO {t_raw_canvas} (
+                        run_id, student_id, canvas_id, course_id, course_name, title,
+                        start_date, due_date, status, points_possible, grade_weight_pct,
+                        assignment_group_name, canvas_score, canvas_grade, excused,
+                        is_late, seconds_late, points_deducted, submitted_at, lock_at,
+                        link, captured_at, payload_json
+                    ) VALUES ({self._ph(23)})
+                    """
+                )
+                for c_rec in canvas_records:
+                    cur.execute(
+                        insert_raw_canvas_sql,
+                        (
+                            run_id,
+                            student_id,
+                            str(c_rec.canvas_id),
+                            c_rec.course_id,
+                            c_rec.course_name,
+                            c_rec.title,
+                            c_rec.start_date,
+                            c_rec.due_date,
+                            c_rec.status,
+                            c_rec.points_possible,
+                            c_rec.grade_weight_pct,
+                            c_rec.assignment_group_name,
+                            c_rec.canvas_score,
+                            c_rec.canvas_grade,
+                            1 if c_rec.excused else 0,
+                            1 if c_rec.is_late else 0,
+                            c_rec.seconds_late,
+                            c_rec.points_deducted,
+                            c_rec.submitted_at,
+                            c_rec.lock_at,
+                            c_rec.link,
+                            now_iso,
+                            json.dumps(c_rec.model_dump(), ensure_ascii=False),
+                        ),
+                    )
+
+            if aspen_records:
+                insert_raw_aspen_sql = self._sql(
+                    f"""
+                    INSERT INTO {t_raw_aspen} (
+                        run_id, student_id, aspen_course_code, aspen_course_name,
+                        canonical_course_name, canvas_course_id, title, category,
+                        assigned_date, due_date, score_raw, score_numeric, score_max,
+                        score_pct, status_flag, is_missing_or_zero, captured_at,
+                        payload_json
+                    ) VALUES ({self._ph(18)})
+                    """
+                )
+                for a_rec in aspen_records:
+                    cur.execute(
+                        insert_raw_aspen_sql,
+                        (
+                            run_id,
+                            student_id,
+                            a_rec.aspen_course_code,
+                            a_rec.aspen_course_name,
+                            a_rec.canonical_course_name,
+                            a_rec.canvas_course_id,
+                            a_rec.title,
+                            a_rec.category,
+                            a_rec.assigned_date,
+                            a_rec.due_date,
+                            a_rec.score_raw,
+                            a_rec.score_numeric,
+                            a_rec.score_max,
+                            a_rec.score_pct,
+                            a_rec.status_flag,
+                            1 if a_rec.is_missing_or_zero else 0,
+                            now_iso,
+                            json.dumps(a_rec.model_dump(), ensure_ascii=False),
+                        ),
+                    )
+
             # Persist field-level change audit records
             if change_events:
                 insert_change_sql = self._sql(
                     f"""
-                    INSERT INTO assignment_changes (
+                    INSERT INTO {t_changes} (
                         run_id, student_id, uid, course, assignment_name,
                         event_type, field_name, old_value, new_value, detected_at
                     ) VALUES ({self._ph(10)})
@@ -464,7 +638,7 @@ class AssignmentHistoryStore:
             cur.execute(
                 self._sql(
                     f"""
-                    INSERT INTO sync_runs (
+                    INSERT INTO {t_runs} (
                         run_id, student_id, started_at, total_count,
                         new_count, changed_count, unchanged_count, change_events_count
                     ) VALUES ({self._ph(8)})
@@ -486,14 +660,18 @@ class AssignmentHistoryStore:
             conn.close()
 
         logger.info(
-            "History store (%s) recorded sync for '%s': total=%d, new=%d, changed=%d, unchanged=%d, events=%d",
+            "History store (%s, schema=%s) recorded sync for '%s': "
+            "total=%d, new=%d, changed=%d, unchanged=%d, events=%d, raw_canvas=%d, raw_aspen=%d",
             self.backend,
+            self.schema if self.backend == "postgres" else "main",
             student_id,
             len(enriched),
             len(new_assignments),
             len(changed_assignments),
             unchanged_count,
             len(change_events),
+            len(canvas_records or []),
+            len(aspen_records or []),
         )
 
         return SyncDiffResult(
@@ -513,17 +691,18 @@ class AssignmentHistoryStore:
         limit: int = 200,
     ) -> list[AssignmentChangeRecord]:
         """Fetch most recent assignment change events for a student."""
+        t_changes = self._table("assignment_changes")
         conn = self._connect()
         try:
             cur = conn.cursor()
             cur.execute(
                 self._sql(
-                    "SELECT run_id, student_id, uid, course, assignment_name, "
-                    "event_type, field_name, old_value, new_value, detected_at "
-                    "FROM assignment_changes "
-                    "WHERE student_id = ? "
-                    "ORDER BY detected_at DESC, id DESC "
-                    "LIMIT ?"
+                    f"SELECT run_id, student_id, uid, course, assignment_name, "
+                    f"event_type, field_name, old_value, new_value, detected_at "
+                    f"FROM {t_changes} "
+                    f"WHERE student_id = ? "
+                    f"ORDER BY detected_at DESC, id DESC "
+                    f"LIMIT ?"
                 ),
                 (student_id, limit),
             )

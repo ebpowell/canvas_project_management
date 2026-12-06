@@ -84,3 +84,63 @@ def test_history_store_tracks_first_seen_changes_and_deltas(tmp_path: Path):
     assert recent[0].detected_at == "2026-12-11T01:00:00Z"
     assert recent[-1].event_type == "CREATED"
     assert len(recent[0].to_sheet_row()) == 8
+
+
+def test_history_store_persists_raw_canvas_and_aspen_records(tmp_path: Path):
+    import sqlite3
+    from canvas_tracker.aspen_scraper import AspenAssignmentRecord
+    from canvas_tracker.reconciler import CanvasAssignmentRecord
+
+    db_path = tmp_path / "raw_history.db"
+    store = AssignmentHistoryStore(sqlite_path=db_path, schema="canvas_aspen")
+    assert store.schema == "canvas_aspen"
+
+    raw_canvas = [
+        CanvasAssignmentRecord(
+            canvas_id=501,
+            course_id=42,
+            course_name="ALGEBRA 1",
+            title="Chapter 5 Quiz",
+            start_date="2026-12-01",
+            due_date="2026-12-08",
+            status="Graded",
+            points_possible=50.0,
+            canvas_score=45.0,
+            is_late=True,
+            seconds_late=3600,
+        )
+    ]
+    raw_aspen = [
+        AspenAssignmentRecord(
+            aspen_course_code="ALGEBRA 1",
+            aspen_course_name="ALGEBRA 1",
+            canonical_course_name="ALGEBRA 1",
+            title="Chapter 5 Quiz",
+            category="Quizzes",
+            assigned_date="2026-12-01",
+            due_date="2026-12-08",
+            score_raw="90% 45.0 / 50.0 (45)",
+            score_numeric=45.0,
+            score_max=50.0,
+            score_pct=90.0,
+            status_flag="Graded",
+        )
+    ]
+
+    store.record_sync(
+        "jim",
+        [_make_item(uid="both_501", source="both", status="Graded")],
+        synced_at="2026-12-06T16:30:00Z",
+        canvas_records=raw_canvas,
+        aspen_records=raw_aspen,
+    )
+
+    conn = sqlite3.connect(str(db_path))
+    try:
+        c_rows = conn.execute("SELECT canvas_id, title, is_late, captured_at FROM raw_canvas_records").fetchall()
+        a_rows = conn.execute("SELECT aspen_course_code, title, score_pct, captured_at FROM raw_aspen_records").fetchall()
+    finally:
+        conn.close()
+
+    assert c_rows == [("501", "Chapter 5 Quiz", 1, "2026-12-06T16:30:00Z")]
+    assert a_rows == [("ALGEBRA 1", "Chapter 5 Quiz", 90.0, "2026-12-06T16:30:00Z")]

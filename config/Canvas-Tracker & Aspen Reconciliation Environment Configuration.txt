@@ -55,6 +55,8 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_MIN_CONFIDENCE=0.75
 GEMINI_MAX_DATE_GAP_DAYS=21
 
-# --- Optional: PostgreSQL Historical Snapshot Persistence ---
-POSTGRES_ENABLED=false
+# --- PostgreSQL Raw Data & Historical Change Persistence ---
+SYNC_INTERVAL_MINUTES=60
+POSTGRES_ENABLED=true
+POSTGRES_SCHEMA=canvas_aspen
 DATABASE_URL=postgresql+psycopg://canvas_tracker:password@bigdata:5432/canvas_tracker

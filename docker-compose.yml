@@ -14,15 +14,21 @@ services:
     extra_hosts:
       - "bigdata:host-gateway"
 
+    env_file:
+      - .env
+
     environment:
       - TZ=${TZ:-America/New_York}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - CONFIG_PATH=/app/config/students.yaml
       - SECRETS_PATH=/app/secrets/google-service-account.json
+      - GOOGLE_SERVICE_ACCOUNT_FILE=/app/secrets/google-service-account.json
       - DATA_DIR=/app/data
-      - RUN_SCHEDULE=${RUN_SCHEDULE:-06:00}
-      - SYNC_SCHEDULE_TIME=${SYNC_SCHEDULE_TIME:-06:00}
+      - SYNC_INTERVAL_MINUTES=${SYNC_INTERVAL_MINUTES:-60}
       - GOOGLE_SPREADSHEET_ID_OR_NAME=${GOOGLE_SPREADSHEET_ID_OR_NAME:-Canvas_Student_Assignments}
+      - POSTGRES_ENABLED=${POSTGRES_ENABLED:-true}
+      - POSTGRES_SCHEMA=${POSTGRES_SCHEMA:-canvas_aspen}
+      - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://canvas_tracker:password@bigdata:5432/canvas_tracker}
       - MQTT_HOST=${MQTT_HOST:-bigdata}
       - MQTT_PORT=${MQTT_PORT:-1883}
       - MQTT_USER=${MQTT_USER:-}

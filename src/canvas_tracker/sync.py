@@ -156,13 +156,15 @@ def process_student(
     else:
         daily_briefing = None
 
-    # 5b. Record lifecycle timestamps & field-level change history (SQLite / PostgreSQL)
+    # 5b. Record lifecycle timestamps, raw Canvas/Aspen records & field-level change history
     diff_result: Optional[SyncDiffResult] = None
     if history_store is not None:
         try:
             diff_result = history_store.record_sync(
                 student_id=student.id,
                 assignments=scored_assignments,
+                canvas_records=canvas_records,
+                aspen_records=aspen_records,
             )
             scored_assignments = diff_result.enriched_assignments
         except Exception as exc:
