@@ -78,6 +78,11 @@ def main() -> None:
         help="Execute scraping, normalization, and reconciliation without external Google Sheets / MQTT sync",
     )
     parser.add_argument(
+        "--changes-only",
+        action="store_true",
+        help="Only push external updates (Google Sheets / MQTT) when new or changed assignment fields are detected",
+    )
+    parser.add_argument(
         "--config",
         type=Path,
         default=None,
@@ -100,8 +105,13 @@ def main() -> None:
     logger = logging.getLogger("canvas_tracker.main")
 
     if args.run_now or args.dry_run:
-        logger.info("Executing immediate run (dry_run=%s, config=%s)...", args.dry_run, settings.config_path)
-        run_pipeline(settings=settings, dry_run=args.dry_run)
+        logger.info(
+            "Executing immediate run (dry_run=%s, changes_only=%s, config=%s)...",
+            args.dry_run,
+            args.changes_only,
+            settings.config_path,
+        )
+        run_pipeline(settings=settings, dry_run=args.dry_run, changes_only=args.changes_only)
         sys.exit(0)
 
     # Scheduled daemon mode
