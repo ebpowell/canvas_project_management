@@ -23,6 +23,7 @@ from canvas_tracker.config import (
     load_students_config,
 )
 from canvas_tracker.gemini_reconciler import GeminiDatasetReconciler
+from canvas_tracker.gmail_listener import GmailTeacherListener, ProcessedTeacherEmail
 from canvas_tracker.history_store import AssignmentHistoryStore, SyncDiffResult
 from canvas_tracker.hooks import (
     AgenticLLMHook,
@@ -140,6 +141,36 @@ def process_student(
     else:
         unified = rec_result.unified_assignments
 
+    # 4b. Gmail Teacher-Email Listener & Gemini Extraction
+    new_teacher_emails: list[ProcessedTeacherEmail] = []
+    if defaults.gmail_listener.enabled:
+        try:
+            seen_ids = (
+                history_store.get_seen_email_ids(student.id)
+                if history_store is not None
+                else set()
+            )
+            known_courses = sorted({u.course for u in unified if u.course})
+            gmail_listener = GmailTeacherListener(config=defaults.gmail_listener)
+            new_teacher_emails, email_assignments = gmail_listener.process_emails_for_student(
+                student_id=student.id,
+                student_name=student.display_name,
+                known_courses=known_courses,
+                seen_message_ids=seen_ids,
+            )
+            if new_teacher_emails and history_store is not None:
+                history_store.record_teacher_emails(student.id, new_teacher_emails)
+            if email_assignments:
+                logger.info(
+                    "Integrated %d assignment/update(s) from %d teacher email(s) for '%s'",
+                    len(email_assignments),
+                    len(new_teacher_emails),
+                    student.id,
+                )
+                unified = [*unified, *email_assignments]
+        except Exception as exc:
+            logger.error("Gmail teacher listener failed for '%s': %s", student.id, exc)
+
     # 5. Decision Engine Scoring & LLM Triage/Briefing
     decision_model = build_decision_model(defaults.decision_model)
     scored_assignments = decision_model.evaluate_batch(unified)
@@ -235,6 +266,14 @@ def process_student(
                     student=student,
                     change_events=recent_changes,
                 )
+                if defaults.gmail_listener.enabled:
+                    recent_emails = history_store.get_recent_teacher_emails(
+                        student.id, limit=100, relevant_only=True
+                    )
+                    sheets_client.sync_teacher_emails_tab(
+                        student=student,
+                        emails=recent_emails,
+                    )
         except Exception as exc:
             logger.error("Google Sheets sync failed for '%s': %s", student.id, exc)
 
