@@ -20,6 +20,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --no-dev --extra postgres --no-install-project
 
+COPY README.md ./
 COPY src/ ./src/
 RUN uv sync --no-dev --extra postgres
 
