@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -170,6 +171,25 @@ class HomeAssistantMQTTPublisher:
         state_json = payload.model_dump_json()
 
         client = self._build_client(student_id)
+        connected_evt = threading.Event()
+        connect_error: list[str] = []
+
+        def _on_connect(
+            _client: mqtt.Client,
+            _userdata: Any,
+            _flags: mqtt.ConnectFlags,
+            reason_code: mqtt.ReasonCode,
+            _properties: Optional[mqtt.Properties],
+        ) -> None:
+            if reason_code.is_failure:
+                msg = f"MQTT connection failed on {self.config.host}:{self.config.port}: {reason_code}"
+                logger.error(msg)
+                connect_error.append(msg)
+            else:
+                logger.debug("Connected to MQTT broker %s:%s", self.config.host, self.config.port)
+            connected_evt.set()
+
+        client.on_connect = _on_connect
         try:
             client.connect(
                 self.config.host,
@@ -177,6 +197,13 @@ class HomeAssistantMQTTPublisher:
                 keepalive=self.config.connect_timeout,
             )
             client.loop_start()
+
+            if not connected_evt.wait(timeout=self.config.connect_timeout):
+                raise TimeoutError(
+                    f"Timed out waiting for MQTT CONNACK from {self.config.host}:{self.config.port}"
+                )
+            if connect_error:
+                raise ConnectionError(connect_error[0])
 
             # 1. Publish MQTT Discovery configuration
             disc_info = client.publish(
