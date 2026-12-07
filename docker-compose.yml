@@ -29,6 +29,7 @@ services:
       - POSTGRES_ENABLED=${POSTGRES_ENABLED:-true}
       - POSTGRES_SCHEMA=${POSTGRES_SCHEMA:-canvas_aspen}
       - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://canvas_tracker:password@bigdata:5432/canvas_tracker}
+      - PGPASSFILE=${PGPASSFILE:-/app/secrets/.pgpass}
       - MQTT_HOST=${MQTT_HOST:-bigdata}
       - MQTT_PORT=${MQTT_PORT:-1883}
       - MQTT_USER=${MQTT_USER:-}
