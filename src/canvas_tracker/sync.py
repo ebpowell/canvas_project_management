@@ -298,8 +298,13 @@ def run_pipeline(
     mqtt_config = MQTTConfig(
         host=os.getenv("MQTT_HOST", app_settings.mqtt_host),
         port=int(os.getenv("MQTT_PORT", str(app_settings.mqtt_port))),
-        username=os.getenv("MQTT_USERNAME", app_settings.mqtt_user) or None,
-        password=os.getenv("MQTT_PASSWORD", app_settings.mqtt_password) or None,
+        username=(
+            os.getenv("MQTT_USERNAME")
+            or os.getenv("MQTT_USER")
+            or app_settings.mqtt_user
+            or None
+        ),
+        password=os.getenv("MQTT_PASSWORD") or app_settings.mqtt_password or None,
         discovery_prefix=os.getenv("MQTT_DISCOVERY_PREFIX", app_settings.mqtt_discovery_prefix),
         retain=os.getenv("MQTT_RETAIN", "true").lower() == "true",
     )
