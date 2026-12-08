@@ -32,16 +32,41 @@ views:
                           const endMs = new Date(item.end).getTime();
                           return !isNaN(endMs) && endMs >= windowStart && endMs <= windowEnd;
                         });
+                        const cleanCourse = (c) => {
+                          const s = String(c || 'General').trim();
+                          const idx = s.lastIndexOf(':');
+                          return idx !== -1 && /\d|\(/.test(s.slice(0, idx)) ? s.slice(idx + 1).trim() : s;
+                        };
                         const chosen = (upcoming.length ? upcoming : raw)
                           .slice()
-                          .sort((a, b) => (a.end || '').localeCompare(b.end || ''));
+                          .sort((a, b) => {
+                            const ca = cleanCourse(a.course);
+                            const cb = cleanCourse(b.course);
+                            return ca.localeCompare(cb) || (a.end || '').localeCompare(b.end || '');
+                          });
 
                         const xs = [];
                         const ys = [];
                         vars.base = [];
                         vars.colors = [];
                         vars.hover = [];
+                        vars.tickvals = [];
+                        vars.ticktext = [];
+                        let rowIdx = 0;
+                        let lastCourse = null;
                         for (const item of chosen) {
+                          const course = cleanCourse(item.course);
+                          if (course !== lastCourse) {
+                            lastCourse = course;
+                            ys.push(rowIdx);
+                            vars.tickvals.push(rowIdx);
+                            vars.ticktext.push(`<b>${course}</b>`);
+                            vars.base.push(item.start);
+                            xs.push(0);
+                            vars.colors.push('rgba(0,0,0,0)');
+                            vars.hover.push('');
+                            rowIdx += 1;
+                          }
                           const startMs = new Date(item.start).getTime();
                           const endMs = new Date(item.end).getTime();
                           const durMs = Math.max(86400000, isNaN(endMs - startMs) ? 86400000 : endMs - startMs);
@@ -55,18 +80,21 @@ views:
                           } else if (item.status === 'Submitted' || item.status === 'Graded') {
                             color = '#43a047';
                           }
-                          const shortName = item.name.length > 36 ? item.name.slice(0, 33) + '...' : item.name;
-                          ys.push(`${item.course}: ${shortName}`);
+                          const shortName = item.name.length > 40 ? item.name.slice(0, 37) + '...' : item.name;
+                          ys.push(rowIdx);
+                          vars.tickvals.push(rowIdx);
+                          vars.ticktext.push(`   ${shortName}`);
                           vars.base.push(item.start);
                           xs.push(durMs);
                           vars.colors.push(color);
                           vars.hover.push(
                             `<b>${item.name}</b><br>` +
-                            `Course: ${item.course}<br>` +
+                            `Course: ${course}<br>` +
                             `Status: ${item.status}<br>` +
                             `Source: ${item.source}<br>` +
                             `Due: ${item.end}`
                           );
+                          rowIdx += 1;
                         }
                         return { xs, ys };
                       }
@@ -76,9 +104,9 @@ views:
                 marker:
                   color: $ex vars.colors
             layout:
-              height: $fn () => Math.max(420, Math.round(window.innerHeight * 0.5))
+              height: $fn ({ vars }) => Math.max(420, Math.round(window.innerHeight * 0.5), ((vars.tickvals && vars.tickvals.length) || 15) * 26 + 80)
               margin:
-                l: 260
+                l: 280
                 r: 24
                 t: 20
                 b: 40
@@ -94,6 +122,9 @@ views:
               yaxis:
                 autorange: reversed
                 automargin: true
+                tickmode: array
+                tickvals: $ex vars.tickvals
+                ticktext: $ex vars.ticktext
               showlegend: false
 
           # --------------------------------------------------------------------

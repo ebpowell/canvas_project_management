@@ -216,6 +216,19 @@ def load_app_config(config_path: Path) -> AppConfig:
     cfg.global_defaults.llm_agent.temperature = float(
         os.getenv("LLM_TEMPERATURE", str(cfg.global_defaults.llm_agent.temperature))
     )
+    llm_enabled_env = os.getenv("LLM_ENABLED")
+    if llm_enabled_env is not None:
+        cfg.global_defaults.llm_agent.enabled = llm_enabled_env.strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
+    elif (
+        cfg.global_defaults.llm_agent.provider == "gemini"
+        and cfg.global_defaults.llm_agent.api_key
+        and not cfg.global_defaults.llm_agent.enabled
+    ):
+        cfg.global_defaults.llm_agent.enabled = True
 
     # Overlay .env parameters onto GeminiReconcilerConfig
     gemini_api_key = (
