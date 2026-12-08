@@ -5,60 +5,61 @@ Canvas Project Management is a consolidated Python homelab pipeline for collecti
 ## Features
 
 - **Multi-Source Extraction**:
-  - Canvas assignment extraction via the `jdansak/Canvas-Scraper` Go CLI with a direct Canvas LMS REST API fallback and sample fixture generation.
-  - Follett Aspen SIS gradebook extraction via Playwright headless browser automation (fault-isolated).
-- **Fuzzy Reconciliation**:
-  - Automatic cross-matching between Canvas LMS and Follett Aspen records using title token sorting and course/date-window correlation.
-  - Identification of Aspen-only missing/zero entries and discrepancies.
-- **Decision Engine & Prioritization**:
-  - Multi-tier rule-based risk scoring (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`) and recommended actions (`ESCALATE_TEACHER_SYNC`, `PRIORITIZE_TONIGHT`, `SCHEDULE_THIS_WEEK`, `MONITOR`).
-  - Optional LLM hook (Ollama / OpenAI-compatible API) for gray-zone match disambiguation and automated daily briefing summaries.
-- **Dual Configuration Schema Support**:
-  - Automatically loads and adapts both the simple legacy `students.yaml` and the comprehensive multi-student reconciliation schema (`homeassistant/Multi-Student Tracking, Reconciliation & AI Hook Configuration.yaml`).
-  - Supports `${ENV_VAR}` placeholder interpolation and environment variable overrides.
+  - **Canvas LMS**: Assignment extraction via `jdansak/Canvas-Scraper` Go CLI with a paginated direct Canvas REST API fallback that pulls `submission` status, scores/grades, assignment group weights, lock dates, and submission timeliness (`is_late`, `seconds_late`, `points_deducted`).
+  - **Follett Aspen SIS**: Fault-isolated Playwright headless browser automation for Knox County's Angular login and multi-child Family Portal (`selectedStudentOid` switcher, `Assignments` gradebook parsing).
+  - **Gmail Teacher-Email Gateway**: Read-only IMAP listener (`imap.gmail.com:993`) that polls teacher emails filtered by school domain (`GMAIL_SENDER_DOMAINS`) or explicit sender allowlist, deduplicates by `Message-ID`, and uses Gemini to extract new assignments, due-date changes, quizzes/tests, and extra credit into the unified pipeline (`source="email"`).
+- **Two-Stage Reconciliation (Fuzzy + Gemini)**:
+  - Automatic course-name prefix normalization (`2026-2027.FY ...: ALGEBRA 1` → `ALGEBRA 1`) and fuzzy title/date-window matching.
+  - **Gemini Course-Level Semantic Reconciliation** (`gemini-3.5-flash-lite`) over remaining unmatched Canvas & Aspen items per course with strict 1-to-1 enforcement, date-gap guardrails, and persistent match caching (`data/gemini_match_cache_<student>.json`).
+  - Official Aspen gradebook status reconciliation (`Graded`, `Low Grade`, `Missing`, `Excused`) while preserving Canvas late-submission timeliness separately.
+- **Lifecycle Timestamps, Change Auditing & `--changes-only` Mode**:
+  - Persists raw Canvas & Aspen pulls, `first_seen_at` / `last_seen_at` / `last_changed_at` timestamps, and an append-only field-level change log to **PostgreSQL** (schema `canvas_aspen`) or local **SQLite** (`data/canvas_tracker.db`).
+  - Supports `--changes-only` diff syncs (used by the container's hourly daemon) to write `data/changes_<student>.json` and skip redundant external Sheets/MQTT updates when nothing changed.
+- **Decision Engine & Agentic LLM Hooks**:
+  - Multi-tier risk scoring (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`) and recommended actions.
+  - Supports both **Google Gemini** (`LLM_PROVIDER=gemini`) and local **Ollama / OpenAI-compatible** endpoints for Aspen discrepancy teacher inquiry drafts and daily briefings.
 - **Multi-Destination Synchronization**:
-  - **Google Sheets**: Idempotently updates both `Raw_Data_<Student>` (10 columns with Gantt bounds and risk scores) and `Discrepancies_<Student>` (gradebook discrepancies with teacher inquiry drafts).
-  - **Home Assistant (MQTT)**: Publishes MQTT Discovery sensors with active counts, 21-day Gantt timeline windows, top-priority action queues, and Aspen discrepancy counts matching Lovelace dashboards.
-  - **Disk Snapshots**: Persists structured `state_<student_id>.json` snapshots for local agent tools and integrations.
+  - **Google Sheets**: Updates `Raw_Data_<Student>` (18 columns including `Category`, `Canvas Score`, `Canvas Grade`, `Submitted At`, `Lock Date`, `Timeliness`, `First Seen`, `Last Changed`), `Discrepancies_<Student>`, `Aspen_Data_<Student>`, `Changes_<Student>` (field-level audit log, excluding noisy `seconds_late` ticks), and `Teacher_Emails_<Student>`.
+  - **Home Assistant (MQTT)**: Publishes MQTT Discovery sensors powering the full-width **Plotly Graph Card** Gantt dashboard (`homeassistant/Student Academic Tracker.yaml`) with class subheaders, color key, Aspen discrepancy alerts, Gemini daily briefing, and Missing/Upcoming action queue.
+  - **PostgreSQL (`canvas_aspen`) & Disk Snapshots**: Writes `raw_canvas_records`, `raw_aspen_records`, `assignment_snapshots`, `assignment_changes`, `teacher_emails`, and `sync_runs` plus JSON snapshots (`state_<student>.json`, `changes_<student>.json`).
 
 ---
 
 ## Architecture & Pipeline Flow
 
 ```text
-students.yaml / Multi-Student YAML
-                 │
-                 ▼
-         main.py / CLI
-                 │
-                 ▼
-          sync.run_pipeline
-                 │
-   ┌─────────────┴─────────────┐
-   ▼                           ▼
-Stage 1: Canvas Scraper    Stage 2: Aspen SIS Scraper (Playwright)
-(Go CLI + REST Fallback)       (Academics & Gradebook Parsing)
-   │                           │
-   └─────────────┬─────────────┘
-                 ▼
-      Stage 3: Assignment Reconciler
-     (Fuzzy Match & Aspen Discrepancies)
-                 │
-                 ▼
-      Stage 4: LLM Disambiguation (Optional)
-    (Ollama / OpenAI Gray-Zone Matching)
-                 │
-                 ▼
-      Stage 5: Decision Engine Scoring
-    (Risk Weighting & Urgency Tiering)
-                 │
-                 ▼
-      Stage 6: Multi-Output Export
-  ┌──────────────┼──────────────┬──────────────┐
-  ▼              ▼              ▼              ▼
-State Disk     Google Sheets  Google Sheets   Home Assistant
-Snapshot       Raw_Data Tab   Discrepancies   MQTT Discovery &
-(JSON)         (10 Columns)   (Inquiries)     Sensor Attributes
+students.yaml + .env
+         │
+         ▼
+  main.py (Startup Full Sync + Hourly Diff Daemon)
+         │
+         ▼
+  sync.run_pipeline
+         │
+   ┌─────┴─────────────────────┬─────────────────────────┐
+   ▼                           ▼                         ▼
+Stage 1: Canvas Scraper   Stage 2: Aspen Scraper    Stage 4b: Gmail Listener
+(Go CLI + REST API)       (Playwright Family/SIS)   (IMAP + Gemini Extractor)
+   │                           │                         │
+   └─────────────┬─────────────┘                         │
+                 ▼                                       │
+   Stage 3: Fuzzy + Stage 3b: Gemini Reconciler          │
+   (Course-Level Semantic Matching + Match Cache)        │
+                 │                                       │
+                 └───────────────────┬───────────────────┘
+                                     ▼
+                  Stage 5: Decision Engine + LLM Briefing
+                  Stage 5b: Postgres (canvas_aspen) / SQLite
+                            History & Field-Level Change Diff
+                                     │
+                                     ▼
+                       Stage 6: Multi-Output Export
+   ┌───────────────────┼───────────────────┬───────────────────┐
+   ▼                   ▼                   ▼                   ▼
+Postgres / JSON    Google Sheets       Google Sheets      Home Assistant
+(canvas_aspen.*    (Raw_Data 18-col,   (Changes &         (MQTT Discovery +
+ & changes.json)    Discrepancies,      Teacher_Emails)    Plotly Gantt)
+                    Aspen_Data)
 ```
 
 ---
@@ -69,32 +70,40 @@ Snapshot       Raw_Data Tab   Discrepancies   MQTT Discovery &
 canvas_project_management/
 ├── src/canvas_tracker/
 │   ├── __init__.py             # Package metadata
-│   ├── main.py                 # CLI entrypoint and daily daemon loop
-│   ├── sync.py                 # 6-stage pipeline orchestrator
-│   ├── config.py               # Dual v1/v2 Pydantic models & YAML/env loaders
-│   ├── reconciler.py           # RapidFuzz / difflib matcher & UnifiedAssignment model
-│   ├── decision_engine.py      # Rule-based / ML risk scoring and urgency tiering
-│   ├── hooks.py                # Re-export bridge for decision and LLM agent hooks
-│   ├── llm_agent.py            # Ollama / OpenAI structured LLM agent hook
-│   ├── scraper.py              # Canvas Go CLI wrapper + REST API fallback
+│   ├── main.py                 # CLI entrypoint, startup full sync & hourly diff daemon
+│   ├── sync.py                 # Multi-stage pipeline orchestrator (--changes-only aware)
+│   ├── config.py               # Dual v1/v2 Pydantic models & YAML/.env loaders
+│   ├── reconciler.py           # Course normalization, fuzzy matcher & UnifiedAssignment
+│   ├── gemini_reconciler.py    # Gemini course-level semantic matcher & persistent cache
+│   ├── gmail_listener.py       # Headless Gmail IMAP listener & Gemini email extractor
+│   ├── history_store.py        # PostgreSQL (canvas_aspen) & SQLite change-tracking store
+│   ├── decision_engine.py      # Rule-based risk scoring and urgency tiering
+│   ├── hooks.py                # Re-export bridge for decision, Gemini, and LLM hooks
+│   ├── llm_agent.py            # Gemini / Ollama / OpenAI briefing & inquiry draft hook
+│   ├── scraper.py              # Canvas Go CLI wrapper + paginated REST API client
 │   ├── aspen_scraper.py        # Playwright Follett Aspen SIS gradebook scraper
-│   ├── sheets_client.py        # Google Sheets client (Raw_Data & Discrepancies tabs)
-│   ├── mqtt_publisher.py       # Home Assistant MQTT Discovery & rich state publisher
+│   ├── sheets_client.py        # Google Sheets sync (Raw, Discrepancies, Aspen, Changes, Emails)
+│   ├── mqtt_publisher.py       # Home Assistant MQTT Discovery & state publisher
 │   ├── normalizer.py           # Date calculations (unlock_at, due_at, start_date)
 │   └── prompts/                # Prompt templates for LLM agents & skills
 ├── homeassistant/
-│   ├── lovelace_dashboard.yaml # ApexCharts Gantt cards, action queues, and alerts
-│   ├── automations.yaml        # Notification automations
+│   ├── Student Academic Tracker.yaml          # Full-width Plotly Gantt & action dashboard
+│   ├── HA_Automation_Canvas_Aspen_Tracker.yaml # Discrepancy & daily briefing automations
 │   ├── Multi-Student Tracking, Reconciliation & AI Hook Configuration.yaml
 │   └── ...
 ├── config/
 │   ├── students.example.yaml   # Example student configuration
 │   └── Canvas-Tracker & Aspen Reconciliation Environment Configuration.txt
 ├── tests/
-│   ├── test_normalizer.py      # Tests for date parsing and status classification
-│   └── test_reconciliation.py  # Tests for fuzzy matching, risk scoring, and MQTT payload
-├── Dockerfile                  # Multi-stage image with Go scraper, Python, & Playwright
-├── docker-compose.yml          # Container configuration with host-gateway resolution
+│   ├── test_normalizer.py            # Date parsing & status classification tests
+│   ├── test_reconciliation.py        # Fuzzy matching, risk scoring, & MQTT payload tests
+│   ├── test_gemini_reconciliation.py # Gemini matching, guardrails, & cache tests
+│   ├── test_history_store.py         # Lifecycle timestamps, raw pulls, & change-diff tests
+│   └── test_gmail_listener.py        # IMAP MIME parsing, domain filter, & email extraction tests
+├── .github/workflows/
+│   └── build-container.yml     # GitHub Actions CI build & publish to GHCR
+├── Dockerfile                  # Multi-stage image with Go scraper, Python, psycopg & Playwright
+├── docker-compose.yml          # Container configuration with env_file, .pgpass & host-gateway
 └── pyproject.toml              # Unified package manifest (Hatchling)
 ```
 
@@ -174,20 +183,47 @@ students:
 |---|---|---|
 | `LOG_LEVEL` | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
 | `CONFIG_PATH` | `config/students.yaml` | Path to students configuration YAML |
-| `SECRETS_PATH` | `secrets/google-service-account.json` | Google Cloud service account JSON path |
-| `DATA_DIR` | `data` | Directory for raw snapshots and debug artifacts |
-| `RUN_SCHEDULE` | `06:00` | Scheduled daily execution time in local time |
+| `GOOGLE_SERVICE_ACCOUNT_FILE` | `secrets/google-service-account.json` | Google Cloud service account JSON path |
+| `DATA_DIR` | `data` | Directory for snapshots, caches, SQLite fallback, and debug artifacts |
+| `SYNC_INTERVAL_MINUTES` | `60` | Daemon interval (minutes) for hourly diff-only syncs after startup full sync |
+| `CHANGES_ONLY` | `false` | Skip external Sheets/MQTT writes when zero substantive field changes occurred |
 | `CANVAS_BASE_URL` | `https://knoxschools.instructure.com` | Base URL for Canvas LMS |
 | `ASPEN_BASE_URL` | `https://tn-knox.myfollett.com/aspen/logon.do` | Login URL for Follett Aspen SIS |
 | `ASPEN_HEADLESS` | `true` | Run Playwright in headless mode |
-| `GOOGLE_SPREADSHEET_ID` | `Canvas_Student_Assignments` | Spreadsheet ID or name |
+| `GOOGLE_SPREADSHEET_ID` | `Canvas_Student_Assignments` | Spreadsheet ID (recommended) or name |
 | `MQTT_HOST` | `bigdata` | MQTT broker hostname or IP |
 | `MQTT_PORT` | `1883` | MQTT broker port |
 | `MQTT_USERNAME` | *(optional)* | MQTT username |
 | `MQTT_PASSWORD` | *(optional)* | MQTT password |
 | `MQTT_DISCOVERY_PREFIX` | `homeassistant` | Home Assistant MQTT discovery prefix |
-| `LLM_BASE_URL` | `http://bigdata:11434/v1` | OpenAI-compatible endpoint (e.g. Ollama) |
-| `LLM_MODEL` | `gpt-oss:20b` | Model name for agentic triage |
+| `GEMINI_API_KEY` | *(optional)* | Google Gemini API key (auto-enables Gemini reconciliation & LLM when `LLM_PROVIDER=gemini`) |
+| `GEMINI_RECONCILE_ENABLED` | `true` *(when key set)* | Enable Gemini course-level Canvas ↔ Aspen semantic matching |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model ID for reconciliation, email extraction, and briefings |
+| `GEMINI_MIN_CONFIDENCE` | `0.75` | Minimum confidence (`0.0–1.0`) to accept a Gemini match |
+| `GEMINI_MAX_DATE_GAP_DAYS` | `21` | Max due-date gap guardrail for Gemini matches |
+| `LLM_PROVIDER` | `openai` | `gemini` (Google Gemini) or `openai` (local Ollama / OpenAI-compatible) |
+| `LLM_ENABLED` | `auto` | Explicitly enable/disable daily briefings & teacher inquiry drafts |
+| `LLM_BASE_URL` | `http://bigdata:11434/v1` | OpenAI-compatible endpoint (used when `LLM_PROVIDER=openai`) |
+| `LLM_MODEL` | `gpt-oss:20b` | Model name when `LLM_PROVIDER=openai` |
+| `GMAIL_ENABLED` | `false` *(auto when creds set)* | Enable headless Gmail IMAP teacher-email listener |
+| `GMAIL_USERNAME` | *(optional)* | Gmail address for IMAP login |
+| `GMAIL_APP_PASSWORD` | *(optional)* | 16-character Google App Password (`myaccount.google.com/apppasswords`) |
+| `GMAIL_MAILBOX` | `INBOX` | Gmail folder or label to poll (read-only) |
+| `GMAIL_SENDER_DOMAINS` | `knoxschools.org` | Comma-separated school email domains to include |
+| `GMAIL_ALLOWED_SENDERS` | *(optional)* | Comma-separated explicit teacher email allowlist |
+| `GMAIL_LOOKBACK_DAYS` | `14` | Rolling lookback window (days) for unseen teacher emails |
+| `POSTGRES_ENABLED` | `false` (`true` in Docker) | Persist raw pulls, snapshots, emails, and changes to PostgreSQL |
+| `POSTGRES_SCHEMA` | `canvas_aspen` | PostgreSQL schema created/used for all tables |
+| `DATABASE_URL` | *(optional)* | PostgreSQL DSN (password optional when using `.pgpass`) |
+| `PGPASSFILE` | `/app/secrets/.pgpass` | Path to `chmod 0600` `.pgpass` file inside the container |
+
+### Gmail Teacher-Email Gateway Setup
+
+To integrate teacher emails (new assignments, due-date extensions, upcoming exams, extra credit):
+
+1. Generate a Google App Password at `https://myaccount.google.com/apppasswords` (requires 2-Step Verification).
+2. Add `GMAIL_ENABLED=true`, `GMAIL_USERNAME`, `GMAIL_APP_PASSWORD`, and `GMAIL_SENDER_DOMAINS=knoxschools.org` to `.env`.
+3. On each sync, the listener connects **read-only** over IMAP (`imap.gmail.com:993`), skips any `Message-ID` already recorded in `canvas_aspen.teacher_emails`, extracts structured items with Gemini, merges actionable deadlines (`source="email"`) into the pipeline, and syncs relevant emails to the `Teacher_Emails_<Student>` Google Sheets tab.
 
 ---
 
@@ -200,7 +236,7 @@ Requirements:
 ### Running Tests
 
 ```bash
-# Run the complete test suite (normalization, reconciliation, risk scoring, MQTT)
+# Run the complete test suite (normalization, reconciliation, Gemini, history store, Gmail, MQTT)
 ./.venv/bin/pytest -v
 ```
 
@@ -213,7 +249,13 @@ uv run canvas-tracker --config config/students.yaml --dry-run
 # Run full synchronization pipeline immediately and exit
 uv run canvas-tracker --config config/students.yaml --run-now
 
-# Run as a persistent background daemon scheduled at a specific time
+# Run a changes-only diff sync (only pushes Sheets/MQTT when tracked fields changed)
+uv run canvas-tracker --config config/students.yaml --run-now --changes-only
+
+# Run as a persistent daemon (full sync on startup + hourly diff sync)
+uv run canvas-tracker --config config/students.yaml --interval-minutes 60
+
+# Or run on a fixed daily schedule
 uv run canvas-tracker --config config/students.yaml --schedule 06:00
 ```
 
@@ -221,14 +263,37 @@ uv run canvas-tracker --config config/students.yaml --schedule 06:00
 
 ## Docker Deployment
 
-The project includes a multi-stage Docker build that bundles the Go-based `Canvas-Scraper` CLI, Python package dependencies, and Playwright Chromium:
+The project includes a multi-stage Docker build that bundles the Go-based `Canvas-Scraper` CLI, Python dependencies (including PostgreSQL `psycopg`), and Playwright Chromium.
+
+### Container Registry (GHCR)
+
+Pushes to `main` and version tags (`v*`) automatically build and publish images to the repository's GitHub Container Registry via `.github/workflows/build-container.yml`:
+
+- **Image:** `ghcr.io/ebpowell/canvas_project_management`
+- **Tags:**
+  - `latest` — latest build from `main`
+  - `sha-<short-sha>` — immutable commit-specific build
+  - `<tag>` — release builds for `v*` git tags (e.g. `v0.2.0`)
+
+To deploy using the pre-built registry image (set `image: ghcr.io/ebpowell/canvas_project_management:latest` in `docker-compose.yml`):
 
 ```bash
-# Build and start container
+# Authenticate once if the GHCR package is private (PAT with read:packages scope)
+echo "<GITHUB_PAT>" | docker login ghcr.io -u ebpowell --password-stdin
+
+# Pull the latest image and start the container
+docker compose pull
+docker compose up -d
+```
+
+### Local Build
+
+```bash
+# Build locally and start container
 docker compose up -d --build
 
 # View container logs
 docker compose logs -f canvas-tracker
 ```
 
-The container automatically executes an initial sync upon startup and then remains active as a scheduled daemon.
+On startup, the container runs a complete initial sync and then remains active as a daemon running hourly diff syncs (`SYNC_INTERVAL_MINUTES=60`).
