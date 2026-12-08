@@ -3,165 +3,175 @@ views:
   - title: Jim
     path: jim
     icon: mdi:school
+    type: panel
     cards:
-      # ------------------------------------------------------------------------
-      # 1. Conditional Aspen Discrepancy Banner (Visible only when count > 0)
-      # ------------------------------------------------------------------------
-      - type: conditional
-        conditions:
-          - condition: numeric_state
-            entity: sensor.canvas_assignments_jim
-            attribute: aspen_discrepancy_count
-            above: 0
-        card:
-          type: markdown
-          title: "⚠️ Aspen Gradebook Discrepancy Alert"
-          card_mod:
-            style: |
-              ha-card {
-                border: 2px solid #e53935;
-                background-color: rgba(229, 57, 53, 0.08);
-              }
-          content: |
-            **{{ state_attr('sensor.canvas_assignments_jim', 'aspen_discrepancy_count') }} assignment(s)**
-            appeared as **0 or Missing in Aspen** without a matching entry in Canvas:
-
-            {% set items = state_attr('sensor.canvas_assignments_jim', 'aspen_discrepancies') or [] %}
-            {% for item in items %}
-            - **{{ item.course }}** — *{{ item.name }}* (Due: {{ item.end }} | Aspen Score: `{{ item.aspen_score }}`)
-              {% if item.inquiry_draft %}
-              > *Draft Inquiry:* {{ item.inquiry_draft }}
-              {% endif %}
-            {% endfor %}
-
-      # ------------------------------------------------------------------------
-      # 2. Top Summary Metrics Row
-      # ------------------------------------------------------------------------
-      - type: horizontal-stack
+      - type: vertical-stack
         cards:
-          - type: entity
-            entity: sensor.canvas_assignments_jim
-            name: Active / Upcoming
-            icon: mdi:book-open-page-variant
-          - type: entity
-            entity: sensor.canvas_assignments_jim
-            attribute: aspen_discrepancy_count
-            name: Aspen Discrepancies
-            icon: mdi:alert-decagram
-          - type: entity
-            entity: sensor.canvas_assignments_jim
-            attribute: missing_count
-            name: Canvas Missing
-            icon: mdi:clock-alert-outline
+          # --------------------------------------------------------------------
+          # Top: Full-Width, 1/2-Screen-Height 21-Day Assignment Gantt Chart
+          # --------------------------------------------------------------------
+          - type: custom:plotly-graph
+            title: Upcoming Assignment Timeline (Canvas + Aspen)
+            hours_to_show: 840
+            time_offset: 30d
+            refresh_interval: 300
+            disable_pinch_to_zoom: false
+            entities:
+              - entity: sensor.canvas_assignments_jim
+                type: bar
+                orientation: h
+                filters:
+                  - fn: |-
+                      ({ hass, vars }) => {
+                        const stateObj = hass.states['sensor.canvas_assignments_jim'];
+                        const raw = (stateObj && stateObj.attributes && stateObj.attributes.assignments) || [];
+                        const nowMs = Date.now();
+                        const windowStart = nowMs - 2 * 86400000;
+                        const windowEnd = nowMs + 45 * 86400000;
+                        const upcoming = raw.filter((item) => {
+                          const endMs = new Date(item.end).getTime();
+                          return !isNaN(endMs) && endMs >= windowStart && endMs <= windowEnd;
+                        });
+                        const chosen = (upcoming.length ? upcoming : raw)
+                          .slice()
+                          .sort((a, b) => (a.end || '').localeCompare(b.end || ''));
 
-      # ------------------------------------------------------------------------
-      # 3. Daily Agentic LLM Briefing
-      # ------------------------------------------------------------------------
-      - type: markdown
-        title: Daily Academic Briefing
-        content: |
-          {% set briefing = state_attr('sensor.canvas_assignments_jim', 'daily_llm_briefing') %}
-          {% if briefing %}
-          {{ briefing }}
-          {% else %}
-          *LLM briefing disabled or awaiting the next sync run.*
-          {% endif %}
-
-          ---
-          *Last Synced: {{ states.sensor.canvas_assignments_jim.last_updated.strftime('%Y-%m-%d %H:%M') if states.sensor.canvas_assignments_jim else 'Pending' }}*
-
-      # ------------------------------------------------------------------------
-      # 4. 21-Day Assignment Gantt Chart (Requires HACS plotly-graph-card)
-      # ------------------------------------------------------------------------
-      - type: custom:plotly-graph
-        title: 21-Day Assignment Timeline (Canvas + Aspen)
-        hours_to_show: 28d
-        time_offset: 21d
-        refresh_interval: 300
-        disable_pinch_to_zoom: false
-        entities:
-          - entity: sensor.canvas_assignments_jim
-            type: bar
-            orientation: h
-            filters:
-              - fn: |
-                  $fn ({ hass, vars }) => {
-                    const stateObj = hass.states['sensor.canvas_assignments_jim'];
-                    const raw = (stateObj && stateObj.attributes && stateObj.attributes.assignments) || [];
-                    const nowMs = Date.now();
-                    const windowStart = nowMs - 14 * 86400000;
-                    const windowEnd = nowMs + 28 * 86400000;
-                    const inWindow = raw.filter((item) => {
-                      const endMs = new Date(item.end).getTime();
-                      return !isNaN(endMs) && endMs >= windowStart && endMs <= windowEnd;
-                    });
-                    const chosen = (inWindow.length ? inWindow : raw)
-                      .slice()
-                      .sort((a, b) => (a.end || '').localeCompare(b.end || ''))
-                      .slice(0, 25);
-
-                    const xs = [];
-                    const ys = [];
-                    vars.base = [];
-                    vars.colors = [];
-                    vars.hover = [];
-                    for (const item of chosen) {
-                      const startMs = new Date(item.start).getTime();
-                      const endMs = new Date(item.end).getTime();
-                      const durMs = Math.max(86400000, isNaN(endMs - startMs) ? 86400000 : endMs - startMs);
-                      let color = '#1e88e5';
-                      if (item.source === 'aspen_only' || item.status === 'Aspen Only (Missing/0)') {
-                        color = '#e53935';
-                      } else if (item.status === 'Missing' || item.status === 'Late') {
-                        color = '#fb8c00';
-                      } else if (item.source === 'email') {
-                        color = '#8e24aa';
-                      } else if (item.status === 'Submitted' || item.status === 'Graded') {
-                        color = '#43a047';
+                        const xs = [];
+                        const ys = [];
+                        vars.base = [];
+                        vars.colors = [];
+                        vars.hover = [];
+                        for (const item of chosen) {
+                          const startMs = new Date(item.start).getTime();
+                          const endMs = new Date(item.end).getTime();
+                          const durMs = Math.max(86400000, isNaN(endMs - startMs) ? 86400000 : endMs - startMs);
+                          let color = '#1e88e5';
+                          if (item.source === 'aspen_only' || item.status === 'Aspen Only (Missing/0)') {
+                            color = '#e53935';
+                          } else if (item.status === 'Missing' || item.status === 'Late') {
+                            color = '#fb8c00';
+                          } else if (item.source === 'email') {
+                            color = '#8e24aa';
+                          } else if (item.status === 'Submitted' || item.status === 'Graded') {
+                            color = '#43a047';
+                          }
+                          const shortName = item.name.length > 36 ? item.name.slice(0, 33) + '...' : item.name;
+                          ys.push(`${item.course}: ${shortName}`);
+                          vars.base.push(item.start);
+                          xs.push(durMs);
+                          vars.colors.push(color);
+                          vars.hover.push(
+                            `<b>${item.name}</b><br>` +
+                            `Course: ${item.course}<br>` +
+                            `Status: ${item.status}<br>` +
+                            `Source: ${item.source}<br>` +
+                            `Due: ${item.end}`
+                          );
+                        }
+                        return { xs, ys };
                       }
-                      const shortName = item.name.length > 30 ? item.name.slice(0, 27) + '...' : item.name;
-                      ys.push(`${item.course}: ${shortName}`);
-                      vars.base.push(item.start);
-                      xs.push(durMs);
-                      vars.colors.push(color);
-                      vars.hover.push(
-                        `<b>${item.name}</b><br>` +
-                        `Course: ${item.course}<br>` +
-                        `Status: ${item.status}<br>` +
-                        `Source: ${item.source}<br>` +
-                        `Due: ${item.end}`
-                      );
-                    }
-                    return { xs, ys };
+                base: $ex vars.base
+                hovertext: $ex vars.hover
+                hoverinfo: text
+                marker:
+                  color: $ex vars.colors
+            layout:
+              height: $fn () => Math.max(420, Math.round(window.innerHeight * 0.5))
+              margin:
+                l: 260
+                r: 24
+                t: 20
+                b: 40
+              xaxis:
+                type: date
+                range: |
+                  $fn () => {
+                    const now = Date.now();
+                    const start = new Date(now - 7 * 86400000).toISOString().slice(0, 10);
+                    const end = new Date(now + 31 * 86400000).toISOString().slice(0, 10);
+                    return [start, end];
                   }
-            base: $ex vars.base
-            hovertext: $ex vars.hover
-            hoverinfo: text
-            marker:
-              color: $ex vars.colors
-        layout:
-          height: 500
-          margin:
-            l: 220
-            r: 20
-            t: 20
-            b: 40
-          xaxis:
-            type: date
-          yaxis:
-            autorange: reversed
-            automargin: true
-          showlegend: false
+              yaxis:
+                autorange: reversed
+                automargin: true
+              showlegend: false
 
-      # ------------------------------------------------------------------------
-      # 5. Prioritized Action Queue (Zero-HACS Markdown Table)
-      # ------------------------------------------------------------------------
-      - type: markdown
-        title: Prioritized Assignments & Action Queue
-        content: |
-          | Tier | Course | Assignment | Due | Source | Status |
-          | :--- | :--- | :--- | :--- | :--- | :--- |
-          {% set items = state_attr('sensor.canvas_assignments_jim', 'assignments') or [] %}
-          {% for item in items | sort(attribute='risk_score', reverse=true) %}
-          | **{{ item.urgency_tier | default('MED') }}** | {{ item.course }} | [{{ item.name }}]({{ item.link }}) | {{ item.end }} | `{{ item.source }}` | {{ item.status }} |
-          {% endfor %}
+          # --------------------------------------------------------------------
+          # 1. Conditional Aspen Discrepancy Banner (Visible only when count > 0)
+          # --------------------------------------------------------------------
+          - type: conditional
+            conditions:
+              - condition: numeric_state
+                entity: sensor.canvas_assignments_jim
+                attribute: aspen_discrepancy_count
+                above: 0
+            card:
+              type: markdown
+              title: "⚠️ Aspen Gradebook Discrepancy Alert"
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid #e53935;
+                    background-color: rgba(229, 57, 53, 0.08);
+                  }
+              content: |
+                **{{ state_attr('sensor.canvas_assignments_jim', 'aspen_discrepancy_count') }} assignment(s)**
+                appeared as **0 or Missing in Aspen** without a matching entry in Canvas:
+
+                {% set items = state_attr('sensor.canvas_assignments_jim', 'aspen_discrepancies') or [] %}
+                {% for item in items %}
+                - **{{ item.course }}** — *{{ item.name }}* (Due: {{ item.end }} | Aspen Score: `{{ item.aspen_score }}`)
+                  {% if item.inquiry_draft %}
+                  > *Draft Inquiry:* {{ item.inquiry_draft }}
+                  {% endif %}
+                {% endfor %}
+
+          # --------------------------------------------------------------------
+          # 2 & 3. Summary Metrics Row + Daily Briefing (Side-by-Side)
+          # --------------------------------------------------------------------
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: horizontal-stack
+                cards:
+                  - type: entity
+                    entity: sensor.canvas_assignments_jim
+                    name: Active / Upcoming
+                    icon: mdi:book-open-page-variant
+                  - type: entity
+                    entity: sensor.canvas_assignments_jim
+                    attribute: aspen_discrepancy_count
+                    name: Aspen Discrepancies
+                    icon: mdi:alert-decagram
+                  - type: entity
+                    entity: sensor.canvas_assignments_jim
+                    attribute: missing_count
+                    name: Canvas Missing
+                    icon: mdi:clock-alert-outline
+
+              - type: markdown
+                title: Daily Academic Briefing
+                content: |
+                  {% set briefing = state_attr('sensor.canvas_assignments_jim', 'daily_llm_briefing') %}
+                  {% if briefing %}
+                  {{ briefing }}
+                  {% else %}
+                  *LLM briefing disabled or awaiting the next sync run.*
+                  {% endif %}
+
+                  ---
+                  *Last Synced: {{ states.sensor.canvas_assignments_jim.last_updated.strftime('%Y-%m-%d %H:%M') if states.sensor.canvas_assignments_jim else 'Pending' }}*
+
+          # --------------------------------------------------------------------
+          # 5. Prioritized Action Queue (Full-Width Markdown Table)
+          # --------------------------------------------------------------------
+          - type: markdown
+            title: Prioritized Assignments & Action Queue
+            content: |
+              | Tier | Course | Assignment | Due | Source | Status |
+              | :--- | :--- | :--- | :--- | :--- | :--- |
+              {% set items = state_attr('sensor.canvas_assignments_jim', 'assignments') or [] %}
+              {% for item in items | sort(attribute='risk_score', reverse=true) %}
+              | **{{ item.urgency_tier | default('MED') }}** | {{ item.course }} | [{{ item.name }}]({{ item.link }}) | {{ item.end }} | `{{ item.source }}` | {{ item.status }} |
+              {% endfor %}
