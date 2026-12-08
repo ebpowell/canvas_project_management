@@ -28,9 +28,9 @@ services:
       - GOOGLE_SPREADSHEET_ID_OR_NAME=${GOOGLE_SPREADSHEET_ID_OR_NAME:-Canvas_Student_Assignments}
       - POSTGRES_ENABLED=${POSTGRES_ENABLED:-true}
       - POSTGRES_SCHEMA=${POSTGRES_SCHEMA:-canvas_aspen}
-      - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://accedemic@bigdata:5432/accedemics}
+      - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://<username>@<host address>:5432/<databasename>}
       - PGPASSFILE=${PGPASSFILE:-/app/secrets/.pgpass}
-      - MQTT_HOST=${MQTT_HOST:-bigdata}
+      - MQTT_HOST=${MQTT_HOST:-<MQTT hostname>}
       - MQTT_PORT=${MQTT_PORT:-1883}
       - MQTT_DISCOVERY_PREFIX=${MQTT_DISCOVERY_PREFIX:-homeassistant}
 

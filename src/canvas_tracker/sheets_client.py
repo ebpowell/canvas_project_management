@@ -9,6 +9,7 @@ import gspread
 
 from canvas_tracker.aspen_scraper import AspenAssignmentRecord
 from canvas_tracker.config import StudentConfig, StudentEntryConfig
+from canvas_tracker.gmail_listener import ProcessedTeacherEmail
 from canvas_tracker.history_store import AssignmentChangeRecord
 from canvas_tracker.normalizer import NormalizedAssignment
 from canvas_tracker.reconciler import UnifiedAssignment
@@ -309,6 +310,58 @@ class GoogleSheetsSync:
             return True
         except Exception as exc:
             logger.error("Changes tab Google Sheets sync failed for '%s': %s", entry.id, exc)
+            return False
+
+    def sync_teacher_emails_tab(
+        self,
+        student: StudentEntryConfig | StudentConfig,
+        emails: List[ProcessedTeacherEmail],
+    ) -> bool:
+        """Write analyzed teacher emails to a Teacher_Emails_<Student> tab."""
+        if not self._client and not self.connect():
+            return False
+
+        entry = student.to_student_entry() if isinstance(student, StudentConfig) else student
+        tab_name = f"Teacher_Emails_{entry.display_name}"
+        headers = [
+            "Received At (UTC)",
+            "Teacher",
+            "Course",
+            "Subject",
+            "Summary",
+            "Extracted Updates",
+        ]
+
+        try:
+            rows: list[list[object]] = [headers]
+            for rec in emails:
+                rows.append(rec.to_sheet_row())
+
+            ws = self._get_or_create_tab(
+                tab_name,
+                rows=max(100, len(rows) + 10),
+                cols=len(headers),
+            )
+            if not ws:
+                return False
+
+            if ws.row_count < len(rows) or ws.col_count < len(headers):
+                ws.resize(
+                    rows=max(ws.row_count, len(rows) + 10),
+                    cols=max(ws.col_count, len(headers)),
+                )
+
+            ws.clear()
+            ws.update(range_name="A1", values=rows, value_input_option="USER_ENTERED")
+            logger.info(
+                "Synced %d teacher email records to tab '%s' for '%s'",
+                len(emails),
+                tab_name,
+                entry.id,
+            )
+            return True
+        except Exception as exc:
+            logger.error("Teacher emails tab Google Sheets sync failed for '%s': %s", entry.id, exc)
             return False
 
 
