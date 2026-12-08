@@ -12,6 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from canvas_tracker.aspen_scraper import AspenStudentConfig
 from canvas_tracker.gemini_reconciler import GeminiReconcilerConfig
+from canvas_tracker.gmail_listener import GmailListenerConfig
 from canvas_tracker.hooks import DecisionModelConfig, LLMAgentConfig
 from canvas_tracker.reconciler import ReconciliationConfig
 
@@ -71,6 +72,7 @@ class GlobalDefaultsConfig(BaseModel):
     gantt_horizon_days: int = 21
     reconciliation: ReconciliationConfig = Field(default_factory=ReconciliationConfig)
     gemini_reconciler: GeminiReconcilerConfig = Field(default_factory=GeminiReconcilerConfig)
+    gmail_listener: GmailListenerConfig = Field(default_factory=GmailListenerConfig)
     decision_model: DecisionModelConfig = Field(default_factory=DecisionModelConfig)
     llm_agent: LLMAgentConfig = Field(default_factory=LLMAgentConfig)
 
@@ -258,6 +260,31 @@ def load_app_config(config_path: Path) -> AppConfig:
         cfg.global_defaults.gemini_reconciler.max_date_gap_days = int(
             os.environ["GEMINI_MAX_DATE_GAP_DAYS"]
         )
+
+    # Overlay .env parameters onto GmailListenerConfig
+    gmail_cfg = cfg.global_defaults.gmail_listener
+    gmail_cfg.username = os.getenv("GMAIL_USERNAME", gmail_cfg.username).strip()
+    gmail_cfg.app_password = os.getenv("GMAIL_APP_PASSWORD", gmail_cfg.app_password).strip()
+    gmail_cfg.mailbox = os.getenv("GMAIL_MAILBOX", gmail_cfg.mailbox).strip() or "INBOX"
+    gmail_cfg.gemini_api_key = gemini_api_key or gmail_cfg.gemini_api_key
+    gmail_cfg.gemini_model = os.getenv("GEMINI_MODEL", gmail_cfg.gemini_model)
+
+    gmail_enabled_env = os.getenv("GMAIL_ENABLED")
+    if gmail_enabled_env is not None:
+        gmail_cfg.enabled = gmail_enabled_env.strip().lower() in {"1", "true", "yes"}
+    elif gmail_cfg.username and gmail_cfg.app_password and not gmail_cfg.enabled:
+        gmail_cfg.enabled = True
+
+    if os.getenv("GMAIL_SENDER_DOMAINS"):
+        gmail_cfg.allowed_sender_domains = [
+            d.strip() for d in os.environ["GMAIL_SENDER_DOMAINS"].split(",") if d.strip()
+        ]
+    if os.getenv("GMAIL_ALLOWED_SENDERS"):
+        gmail_cfg.allowed_senders = [
+            s.strip() for s in os.environ["GMAIL_ALLOWED_SENDERS"].split(",") if s.strip()
+        ]
+    if os.getenv("GMAIL_LOOKBACK_DAYS"):
+        gmail_cfg.lookback_days = int(os.environ["GMAIL_LOOKBACK_DAYS"])
 
     cfg.global_defaults.reconciliation.default_lead_days = (
         cfg.global_defaults.default_lead_days

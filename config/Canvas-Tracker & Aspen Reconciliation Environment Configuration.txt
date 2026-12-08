@@ -55,6 +55,16 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_MIN_CONFIDENCE=0.75
 GEMINI_MAX_DATE_GAP_DAYS=21
 
+# --- Gmail Teacher-Email Listener (IMAP with App Password + Gemini Extraction) ---
+# Auto-enabled when GMAIL_USERNAME and GMAIL_APP_PASSWORD are set
+GMAIL_ENABLED=false
+GMAIL_USERNAME=your_gmail_address@gmail.com
+GMAIL_APP_PASSWORD=your_16_char_google_app_password
+GMAIL_MAILBOX=INBOX
+GMAIL_SENDER_DOMAINS=knoxschools.org
+GMAIL_ALLOWED_SENDERS=
+GMAIL_LOOKBACK_DAYS=14
+
 # --- PostgreSQL Raw Data & Historical Change Persistence ---
 SYNC_INTERVAL_MINUTES=60
 POSTGRES_ENABLED=true

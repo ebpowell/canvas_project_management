@@ -15,6 +15,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from canvas_tracker.aspen_scraper import AspenAssignmentRecord
+from canvas_tracker.gmail_listener import ExtractedEmailAssignment, ProcessedTeacherEmail
 from canvas_tracker.reconciler import CanvasAssignmentRecord, UnifiedAssignment
 
 try:
@@ -218,6 +219,7 @@ class AssignmentHistoryStore:
         t_changes = self._table("assignment_changes")
         t_raw_canvas = self._table("raw_canvas_records")
         t_raw_aspen = self._table("raw_aspen_records")
+        t_teacher_emails = self._table("teacher_emails")
 
         stmts: list[str] = []
         if self.backend == "postgres":
@@ -331,6 +333,27 @@ class AssignmentHistoryStore:
                 ON {t_changes} (student_id, detected_at DESC)
                 """,
                 f"""
+                CREATE TABLE IF NOT EXISTS {t_teacher_emails} (
+                    student_id TEXT NOT NULL,
+                    message_id TEXT NOT NULL,
+                    sender_name TEXT,
+                    sender_email TEXT NOT NULL,
+                    subject TEXT,
+                    received_at TEXT NOT NULL,
+                    course_name TEXT,
+                    summary TEXT,
+                    is_academic_relevant INTEGER NOT NULL DEFAULT 0,
+                    extracted_count INTEGER NOT NULL DEFAULT 0,
+                    extracted_json TEXT NOT NULL,
+                    captured_at TEXT NOT NULL,
+                    PRIMARY KEY (student_id, message_id)
+                )
+                """,
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_teacher_emails_student_time
+                ON {t_teacher_emails} (student_id, received_at DESC)
+                """,
+                f"""
                 CREATE INDEX IF NOT EXISTS idx_changes_student_uid
                 ON {t_changes} (student_id, uid)
                 """,
@@ -367,6 +390,7 @@ class AssignmentHistoryStore:
         t_changes = self._table("assignment_changes")
         t_raw_canvas = self._table("raw_canvas_records")
         t_raw_aspen = self._table("raw_aspen_records")
+        t_teacher_emails = self._table("teacher_emails")
 
         conn = self._connect()
         try:
@@ -721,5 +745,126 @@ class AssignmentHistoryStore:
                 )
                 for r in cur.fetchall()
             ]
+        finally:
+            conn.close()
+
+    def get_seen_email_ids(self, student_id: str) -> set[str]:
+        """Return all Gmail Message-IDs already processed for a student."""
+        t_emails = self._table("teacher_emails")
+        conn = self._connect()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                self._sql(f"SELECT message_id FROM {t_emails} WHERE student_id = ?"),
+                (student_id,),
+            )
+            return {str(row[0]) for row in cur.fetchall()}
+        finally:
+            conn.close()
+
+    def record_teacher_emails(
+        self,
+        student_id: str,
+        emails: list[ProcessedTeacherEmail],
+    ) -> int:
+        """Persist processed teacher emails into canvas_aspen.teacher_emails."""
+        if not emails:
+            return 0
+        t_emails = self._table("teacher_emails")
+        upsert_sql = self._sql(
+            f"""
+            INSERT INTO {t_emails} (
+                student_id, message_id, sender_name, sender_email, subject,
+                received_at, course_name, summary, is_academic_relevant,
+                extracted_count, extracted_json, captured_at
+            ) VALUES ({self._ph(12)})
+            ON CONFLICT (student_id, message_id) DO UPDATE SET
+                course_name = excluded.course_name,
+                summary = excluded.summary,
+                is_academic_relevant = excluded.is_academic_relevant,
+                extracted_count = excluded.extracted_count,
+                extracted_json = excluded.extracted_json,
+                captured_at = excluded.captured_at
+            """
+        )
+        conn = self._connect()
+        try:
+            cur = conn.cursor()
+            for rec in emails:
+                cur.execute(
+                    upsert_sql,
+                    (
+                        student_id,
+                        rec.message_id,
+                        rec.sender_name,
+                        rec.sender_email,
+                        rec.subject,
+                        rec.received_at,
+                        rec.course_name,
+                        rec.summary,
+                        1 if rec.is_academic_relevant else 0,
+                        len(rec.extracted_items),
+                        json.dumps(
+                            [i.model_dump() for i in rec.extracted_items],
+                            ensure_ascii=False,
+                        ),
+                        rec.captured_at,
+                    ),
+                )
+            conn.commit()
+            return len(emails)
+        finally:
+            conn.close()
+
+    def get_recent_teacher_emails(
+        self,
+        student_id: str,
+        limit: int = 100,
+        relevant_only: bool = True,
+    ) -> list[ProcessedTeacherEmail]:
+        """Fetch most recent processed teacher emails for a student."""
+        t_emails = self._table("teacher_emails")
+        where_clause = (
+            "WHERE student_id = ? AND is_academic_relevant = 1"
+            if relevant_only
+            else "WHERE student_id = ?"
+        )
+        conn = self._connect()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                self._sql(
+                    f"SELECT message_id, student_id, sender_name, sender_email, subject, "
+                    f"received_at, course_name, summary, is_academic_relevant, "
+                    f"extracted_json, captured_at "
+                    f"FROM {t_emails} {where_clause} "
+                    f"ORDER BY received_at DESC LIMIT ?"
+                ),
+                (student_id, limit),
+            )
+            results: list[ProcessedTeacherEmail] = []
+            for r in cur.fetchall():
+                try:
+                    raw_items = json.loads(r[9]) if r[9] else []
+                except json.JSONDecodeError:
+                    raw_items = []
+                results.append(
+                    ProcessedTeacherEmail(
+                        message_id=r[0],
+                        student_id=r[1],
+                        sender_name=r[2] or "",
+                        sender_email=r[3],
+                        subject=r[4] or "",
+                        received_at=r[5],
+                        course_name=r[6],
+                        summary=r[7] or "",
+                        is_academic_relevant=bool(r[8]),
+                        extracted_items=[
+                            ExtractedEmailAssignment.model_validate(i) for i in raw_items
+                        ],
+                        captured_at=r[10],
+                    )
+                )
+            return results
         finally:
             conn.close()

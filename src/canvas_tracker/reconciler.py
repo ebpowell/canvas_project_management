@@ -85,7 +85,7 @@ class UnifiedAssignment(BaseModel):
     start_date: str  # YYYY-MM-DD
     due_date: str  # YYYY-MM-DD
     status: str
-    source: Literal["canvas", "both", "aspen_only"]
+    source: Literal["canvas", "both", "aspen_only", "email"]
     link: str = ""
     points_possible: float | None = None
     grade_weight_pct: float | None = None
