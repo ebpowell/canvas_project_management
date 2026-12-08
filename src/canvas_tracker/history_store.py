@@ -39,7 +39,6 @@ TRACKED_FIELDS: tuple[str, ...] = (
     "canvas_grade",
     "excused",
     "is_late",
-    "seconds_late",
     "points_deducted",
     "submitted_at",
     "lock_at",

@@ -8,7 +8,27 @@ views:
       - type: vertical-stack
         cards:
           # --------------------------------------------------------------------
-          # Top: Full-Width, 1/2-Screen-Height 21-Day Assignment Gantt Chart
+          # 1. Top Summary Metrics Row (Full-Width)
+          # --------------------------------------------------------------------
+          - type: horizontal-stack
+            cards:
+              - type: entity
+                entity: sensor.canvas_assignments_jim
+                name: Active / Upcoming
+                icon: mdi:book-open-page-variant
+              - type: entity
+                entity: sensor.canvas_assignments_jim
+                attribute: aspen_discrepancy_count
+                name: Aspen Discrepancies
+                icon: mdi:alert-decagram
+              - type: entity
+                entity: sensor.canvas_assignments_jim
+                attribute: missing_count
+                name: Canvas Missing
+                icon: mdi:clock-alert-outline
+
+          # --------------------------------------------------------------------
+          # 2. Full-Width 21-Day Assignment Gantt Chart
           # --------------------------------------------------------------------
           - type: custom:plotly-graph
             title: Upcoming Assignment Timeline (Canvas + Aspen)
@@ -128,7 +148,20 @@ views:
               showlegend: false
 
           # --------------------------------------------------------------------
-          # 1. Conditional Aspen Discrepancy Banner (Visible only when count > 0)
+          # 3. Full-Width Gantt Color Key (Immediately Below Gantt Chart)
+          # --------------------------------------------------------------------
+          - type: markdown
+            content: |
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-evenly; align-items:center; gap:12px; width:100%; font-size:14px;">
+                <span><font color="#e53935">■</font> <b>Aspen Missing/0</b></span>
+                <span><font color="#fb8c00">■</font> <b>Missing / Late</b></span>
+                <span><font color="#1e88e5">■</font> <b>Upcoming</b></span>
+                <span><font color="#8e24aa">■</font> <b>Teacher Email</b></span>
+                <span><font color="#43a047">■</font> <b>Submitted / Graded</b></span>
+              </div>
+
+          # --------------------------------------------------------------------
+          # 4. Conditional Aspen Discrepancy Banner (Visible only when count > 0)
           # --------------------------------------------------------------------
           - type: conditional
             conditions:
@@ -158,51 +191,32 @@ views:
                 {% endfor %}
 
           # --------------------------------------------------------------------
-          # 2 & 3. Summary Metrics Row + Daily Briefing (Side-by-Side)
-          # --------------------------------------------------------------------
-          - type: grid
-            columns: 2
-            square: false
-            cards:
-              - type: horizontal-stack
-                cards:
-                  - type: entity
-                    entity: sensor.canvas_assignments_jim
-                    name: Active / Upcoming
-                    icon: mdi:book-open-page-variant
-                  - type: entity
-                    entity: sensor.canvas_assignments_jim
-                    attribute: aspen_discrepancy_count
-                    name: Aspen Discrepancies
-                    icon: mdi:alert-decagram
-                  - type: entity
-                    entity: sensor.canvas_assignments_jim
-                    attribute: missing_count
-                    name: Canvas Missing
-                    icon: mdi:clock-alert-outline
-
-              - type: markdown
-                title: Daily Academic Briefing
-                content: |
-                  {% set briefing = state_attr('sensor.canvas_assignments_jim', 'daily_llm_briefing') %}
-                  {% if briefing %}
-                  {{ briefing }}
-                  {% else %}
-                  *LLM briefing disabled or awaiting the next sync run.*
-                  {% endif %}
-
-                  ---
-                  *Last Synced: {{ states.sensor.canvas_assignments_jim.last_updated.strftime('%Y-%m-%d %H:%M') if states.sensor.canvas_assignments_jim else 'Pending' }}*
-
-          # --------------------------------------------------------------------
-          # 5. Prioritized Action Queue (Full-Width Markdown Table)
+          # 5. Daily Academic Briefing
           # --------------------------------------------------------------------
           - type: markdown
-            title: Prioritized Assignments & Action Queue
+            title: Daily Academic Briefing
+            content: |
+              {% set briefing = state_attr('sensor.canvas_assignments_jim', 'daily_llm_briefing') %}
+              {% if briefing %}
+              {{ briefing }}
+              {% else %}
+              *LLM briefing disabled or awaiting the next sync run.*
+              {% endif %}
+
+              ---
+              *Last Synced: {{ states.sensor.canvas_assignments_jim.last_updated.strftime('%Y-%m-%d %H:%M') if states.sensor.canvas_assignments_jim else 'Pending' }}*
+
+          # --------------------------------------------------------------------
+          # 6. Prioritized Action Queue (Missing & Upcoming Only)
+          # --------------------------------------------------------------------
+          - type: markdown
+            title: Prioritized Assignments & Action Queue (Missing & Upcoming)
             content: |
               | Tier | Course | Assignment | Due | Source | Status |
               | :--- | :--- | :--- | :--- | :--- | :--- |
               {% set items = state_attr('sensor.canvas_assignments_jim', 'assignments') or [] %}
               {% for item in items | sort(attribute='risk_score', reverse=true) %}
+              {% if item.status == 'Upcoming' or 'Missing' in (item.status | default('')) %}
               | **{{ item.urgency_tier | default('MED') }}** | {{ item.course }} | [{{ item.name }}]({{ item.link }}) | {{ item.end }} | `{{ item.source }}` | {{ item.status }} |
+              {% endif %}
               {% endfor %}

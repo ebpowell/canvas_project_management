@@ -279,8 +279,9 @@ class GoogleSheetsSync:
         ]
 
         try:
+            filtered_events = [ev for ev in change_events if ev.field_name != "seconds_late"]
             rows: list[list[object]] = [headers]
-            for ev in change_events:
+            for ev in filtered_events:
                 rows.append(ev.to_sheet_row())
 
             ws = self._get_or_create_tab(
@@ -301,7 +302,7 @@ class GoogleSheetsSync:
             ws.update(range_name="A1", values=rows, value_input_option="USER_ENTERED")
             logger.info(
                 "Synced %d change records to tab '%s' for '%s'",
-                len(change_events),
+                len(filtered_events),
                 changes_tab,
                 entry.id,
             )
