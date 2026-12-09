@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Union
 import gspread
@@ -168,9 +169,64 @@ class GoogleSheetsSync:
                 disc_ws.clear()
                 disc_ws.update(range_name="A1", values=disc_rows, value_input_option="USER_ENTERED")
 
+            # 3. Update Gantt_<Student> tab (Missing & Upcoming remaining work only)
+            gantt_tab = f"Gantt_{entry.display_name}"
+            gantt_headers = [
+                "Course",
+                "Assignment",
+                "Start Date",
+                "Due Date",
+                "Duration (Days)",
+                "Status",
+                "Source",
+                "Urgency Tier",
+                "Link",
+            ]
+            remaining = [
+                a
+                for a in assignments
+                if a.is_discrepancy or a.status == "Upcoming" or "Missing" in str(a.status or "")
+            ]
+            remaining.sort(key=lambda a: (a.course.lower(), a.due_date, -a.risk_score))
+            gantt_rows: list[list[object]] = [gantt_headers]
+            for a in remaining:
+                try:
+                    s_dt = datetime.strptime(a.start_date[:10], "%Y-%m-%d")
+                    e_dt = datetime.strptime(a.due_date[:10], "%Y-%m-%d")
+                    dur_days = max(1, (e_dt - s_dt).days)
+                except ValueError:
+                    dur_days = 1
+                gantt_rows.append(
+                    [
+                        a.course,
+                        a.name,
+                        a.start_date,
+                        a.due_date,
+                        dur_days,
+                        a.status,
+                        a.source,
+                        a.urgency_tier,
+                        a.link,
+                    ]
+                )
+            gantt_ws = self._get_or_create_tab(
+                gantt_tab,
+                rows=max(100, len(gantt_rows) + 10),
+                cols=len(gantt_headers),
+            )
+            if gantt_ws:
+                if gantt_ws.row_count < len(gantt_rows) or gantt_ws.col_count < len(gantt_headers):
+                    gantt_ws.resize(
+                        rows=max(gantt_ws.row_count, len(gantt_rows) + 10),
+                        cols=max(gantt_ws.col_count, len(gantt_headers)),
+                    )
+                gantt_ws.clear()
+                gantt_ws.update(range_name="A1", values=gantt_rows, value_input_option="USER_ENTERED")
+
             logger.info(
-                "Synced %d total rows and %d discrepancies to Google Sheets for '%s'",
+                "Synced %d total rows, %d remaining Gantt rows, and %d discrepancies to Google Sheets for '%s'",
                 len(assignments),
+                len(remaining),
                 len([a for a in assignments if a.is_discrepancy]),
                 entry.id,
             )

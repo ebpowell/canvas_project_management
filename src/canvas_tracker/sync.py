@@ -44,12 +44,20 @@ from canvas_tracker.sheets_client import GoogleSheetsSync
 logger = logging.getLogger(__name__)
 
 
+def is_remaining_work(item: UnifiedAssignment) -> bool:
+    """Return True only for assignments that still need to be completed (Missing or Upcoming)."""
+    if item.is_discrepancy:
+        return True
+    status = str(item.status or "")
+    return status == "Upcoming" or "Missing" in status
+
+
 def filter_gantt_horizon(
     assignments: List[UnifiedAssignment],
     horizon_days: int,
     reference_date: Optional[str] = None,
 ) -> List[UnifiedAssignment]:
-    """Keep all Missing/Discrepancy items plus active work within the Gantt lookahead window."""
+    """Keep only remaining work: all Missing/Discrepancy items plus Upcoming items in the Gantt window."""
     ref = reference_date or datetime.now().strftime("%Y-%m-%d")
     now_dt = datetime.strptime(ref[:10], "%Y-%m-%d")
     cutoff_dt = now_dt + timedelta(days=horizon_days)
@@ -57,11 +65,9 @@ def filter_gantt_horizon(
 
     filtered: List[UnifiedAssignment] = []
     for item in assignments:
-        if item.is_discrepancy or item.status in {
-            "Missing",
-            "Late",
-            "Aspen Only (Missing/0)",
-        }:
+        if not is_remaining_work(item):
+            continue
+        if item.is_discrepancy or "Missing" in str(item.status or ""):
             filtered.append(item)
             continue
         try:

@@ -48,7 +48,14 @@ views:
                         const nowMs = Date.now();
                         const windowStart = nowMs - 2 * 86400000;
                         const windowEnd = nowMs + 45 * 86400000;
-                        const upcoming = raw.filter((item) => {
+                        const isRemaining = (item) => {
+                          const st = String(item.status || '');
+                          return st === 'Upcoming' || st.includes('Missing');
+                        };
+                        const remaining = raw.filter(isRemaining);
+                        const inWindow = remaining.filter((item) => {
+                          const st = String(item.status || '');
+                          if (st.includes('Missing')) return true;
                           const endMs = new Date(item.end).getTime();
                           return !isNaN(endMs) && endMs >= windowStart && endMs <= windowEnd;
                         });
@@ -57,7 +64,7 @@ views:
                           const idx = s.lastIndexOf(':');
                           return idx !== -1 && /\d|\(/.test(s.slice(0, idx)) ? s.slice(idx + 1).trim() : s;
                         };
-                        const chosen = (upcoming.length ? upcoming : raw)
+                        const chosen = (inWindow.length ? inWindow : remaining)
                           .slice()
                           .sort((a, b) => {
                             const ca = cleanCourse(a.course);
@@ -93,12 +100,10 @@ views:
                           let color = '#1e88e5';
                           if (item.source === 'aspen_only' || item.status === 'Aspen Only (Missing/0)') {
                             color = '#e53935';
-                          } else if (item.status === 'Missing' || item.status === 'Late') {
+                          } else if (String(item.status || '').includes('Missing')) {
                             color = '#fb8c00';
                           } else if (item.source === 'email') {
                             color = '#8e24aa';
-                          } else if (item.status === 'Submitted' || item.status === 'Graded') {
-                            color = '#43a047';
                           }
                           const shortName = item.name.length > 40 ? item.name.slice(0, 37) + '...' : item.name;
                           ys.push(rowIdx);
@@ -154,10 +159,9 @@ views:
             content: |
               <div style="display:flex; flex-wrap:wrap; justify-content:space-evenly; align-items:center; gap:12px; width:100%; font-size:14px;">
                 <span><font color="#e53935">■</font> <b>Aspen Missing/0</b></span>
-                <span><font color="#fb8c00">■</font> <b>Missing / Late</b></span>
+                <span><font color="#fb8c00">■</font> <b>Canvas Missing</b></span>
                 <span><font color="#1e88e5">■</font> <b>Upcoming</b></span>
                 <span><font color="#8e24aa">■</font> <b>Teacher Email</b></span>
-                <span><font color="#43a047">■</font> <b>Submitted / Graded</b></span>
               </div>
 
           # --------------------------------------------------------------------
