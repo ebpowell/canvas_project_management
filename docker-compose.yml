@@ -12,7 +12,7 @@ services:
 
     # Resolve host services on the deployment host.
     extra_hosts:
-      - "bigdata:host-gateway"
+      - "<deployment_hist>:host-gateway"
 
     env_file:
       - .env
